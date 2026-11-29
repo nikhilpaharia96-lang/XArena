@@ -149,11 +149,11 @@ export function BetnexPanel() {
               <Row label="Enabled for players">{s.catalogue.enabled}</Row>
               <Row label="Last sync">
                 {s.catalogue.lastSync
-                  ? <>{formatDateTime(s.catalogue.lastSync.at)} · {s.catalogue.lastSync.ok ? `${s.catalogue.lastSync.total} games from ${s.catalogue.lastSync.providers - s.catalogue.lastSync.failedProviders}/${s.catalogue.lastSync.providers} providers` : <Badge tone="crimson">failed</Badge>}</>
+                  ? <>{formatDateTime(s.catalogue.lastSync.at)} · {s.catalogue.lastSync.ok ? `${s.catalogue.lastSync.total} games from ${s.catalogue.lastSync.providers - s.catalogue.lastSync.failedProviders}/${s.catalogue.lastSync.providers} providers` : <Badge tone="crimson">failed</Badge>}{!s.catalogue.lastSync.ok && s.catalogue.lastSync.error && <span className="mt-1 block text-xs text-crimson break-words">{s.catalogue.lastSync.error}</span>}</>
                   : "never"}
               </Row>
               <Row label="Last API request">
-                {s.lastRequest ? <>{formatDateTime(s.lastRequest.createdAt)} · {s.lastRequest.ok ? <Badge tone="signal">ok</Badge> : <Badge tone="crimson">{s.lastRequest.errorKind ?? "failed"}</Badge>}</> : "none"}
+                {s.lastRequest ? <>{formatDateTime(s.lastRequest.createdAt)} · {s.lastRequest.ok ? <Badge tone="signal">ok</Badge> : <Badge tone="crimson">{s.lastRequest.errorKind ?? "failed"}{s.lastRequest.httpStatus ? ` ${s.lastRequest.httpStatus}` : ""}</Badge>}</> : "none"}
               </Row>
               <Row label="Failed API requests (24h)">{s.failedRequests24h}</Row>
               <Row label="Rejected / failed callbacks (24h)">{s.problemCallbacks24h > 0 ? <Badge tone="crimson">{s.problemCallbacks24h}</Badge> : 0}</Row>
