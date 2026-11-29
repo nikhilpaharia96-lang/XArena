@@ -1,6 +1,7 @@
 "use client";
 
 import { HeroCarousel } from "@/components/home/hero-carousel";
+import { CasinoRail } from "@/components/home/casino-rail";
 import { PopularGames } from "@/components/home/popular-games";
 import { FeaturedTournament } from "@/components/home/featured-tournament";
 import { UpcomingTournaments } from "@/components/home/upcoming-tournaments";
@@ -25,6 +26,7 @@ export default function HomePage() {
       {member && <PlayerDashboard />}
       <HeroCarousel />
       <PopularGames />
+      <CasinoRail />
       <FeaturedTournament />
       <UpcomingTournaments />
       {/* Newcomers get the explainer; returning players get straight to the action. */}
