@@ -31,7 +31,7 @@ export const COVERS: Record<GameKey, Cover> = {
 };
 
 /** Shown on the Games page only while at least one Original is switched on. */
-export function OriginalsEntry() {
+export function OriginalsEntry({ bare = false }: { bare?: boolean } = {}) {
   const { data } = useOriginals();
   if (!data || data.games.length === 0) return null;
 
@@ -40,13 +40,17 @@ export function OriginalsEntry() {
   const keys = ORDER.filter((k) => enabled.has(k));
 
   return (
-    <section className="mt-10">
-      <h2 className="text-xl font-black text-white flex items-center gap-2">
-        <Dices className="h-5 w-5 text-violet" /> XArena Originals
-      </h2>
-      <p className="text-xs text-white/50 mt-1 mb-4">Instant provably-fair games, played straight from your wallet.</p>
+    <section className={bare ? "" : "mt-10"}>
+      {!bare && (
+        <>
+          <h2 className="text-xl font-black text-white flex items-center gap-2">
+            <Dices className="h-5 w-5 text-violet" /> XArena Originals
+          </h2>
+          <p className="text-xs text-white/50 mt-1 mb-4">Instant provably-fair games, played straight from your wallet.</p>
+        </>
+      )}
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+      <div className={bare ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"}>
         {keys.map((k) => {
           const c = COVERS[k];
           const Icon = c.icon;

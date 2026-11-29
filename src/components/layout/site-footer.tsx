@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 
 const LINKS = [
-  { href: "/tournaments", label: "Tournaments" },
+  { href: "/tournaments", label: "Games" },
   { href: "/games", label: "Games" },
   { href: "/leaderboard", label: "Leaderboard" },
   { href: "/referral", label: "Refer & Earn" },

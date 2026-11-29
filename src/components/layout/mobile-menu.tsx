@@ -27,7 +27,7 @@ import { useInstallApp } from "@/hooks/use-pwa";
 
 const links = [
   { href: "/search", label: "Search", icon: Search },
-  { href: "/tournaments", label: "Tournaments", icon: Trophy },
+  { href: "/tournaments", label: "Games", icon: Trophy },
   { href: "/games", label: "Games", icon: Gamepad2 },
   { href: "/leaderboard", label: "Leaderboard", icon: BarChart3 },
   { href: "/referral", label: "Refer & Earn", icon: Gift },

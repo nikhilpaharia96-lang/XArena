@@ -39,7 +39,7 @@ export function CasinoLobby() {
       <div className={`grid gap-3 ${hasCasino && hasOriginals ? "grid-cols-2" : "grid-cols-1"}`}>
         {hasCasino && (
           <Link
-            href="/games#casino"
+            href={`/tournaments?tab=${encodeURIComponent(categories[0] ?? "tournaments")}`}
             className="relative h-36 sm:h-44 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#12351F] via-[#0E2A1A] to-[#07140D] p-3.5 active:scale-[0.98] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
           >
             <span className="relative z-10 flex items-center gap-1.5 text-sm font-black tracking-wide text-white">
@@ -72,7 +72,7 @@ export function CasinoLobby() {
             return (
               <Link
                 key={c}
-                href={`/games?cat=${encodeURIComponent(c)}#casino`}
+                href={`/tournaments?tab=${encodeURIComponent(c)}`}
                 className="shrink-0 snap-start w-[116px] rounded-2xl border border-[#26314F] bg-[#111A33] px-2 py-3 text-center active:scale-[0.97] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
               >
                 <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-b from-[#FBBF24]/25 to-[#B45309]/20 ring-1 ring-gold/30">
@@ -88,12 +88,12 @@ export function CasinoLobby() {
 
       {featured.length > 0 && (
         <div>
-          <SectionHeader title="Casino Games" subtitle="Slots, live tables and more" href="/games#casino" />
+          <SectionHeader title="Casino Games" subtitle="Slots, live tables and more" href={`/tournaments?tab=${encodeURIComponent(categories[0] ?? "tournaments")}`} />
           <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x -mx-3 px-3 scroll-px-3 sm:mx-0 sm:px-0">
             {featured.map((g) => (
               <Link
                 key={g.id}
-                href={`/games?cat=${encodeURIComponent(g.category)}#casino`}
+                href={`/tournaments?tab=${encodeURIComponent(g.category)}`}
                 aria-label={`Open ${g.title}`}
                 className="group relative block w-[132px] sm:w-[160px] shrink-0 snap-start aspect-[3/4] overflow-hidden rounded-2xl border border-white/10 bg-[#111A33] active:scale-[0.97] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
               >

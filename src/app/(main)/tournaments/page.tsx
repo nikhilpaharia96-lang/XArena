@@ -2,7 +2,8 @@
 
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { SlidersHorizontal, Trophy } from "lucide-react";
+import { Dices, Radio, SlidersHorizontal, Sparkles, Spade, Trophy } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useTournaments, useGames } from "@/hooks/use-tournaments";
 import { TournamentCard } from "@/components/tournament/tournament-card";
 import { FilterSheet } from "@/components/tournament/filter-sheet";
@@ -10,6 +11,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { cn } from "@/lib/cn";
+import { useOriginals } from "@/hooks/use-originals";
+import { useProviderGames } from "@/hooks/use-provider-games";
+import { OriginalsEntry } from "@/components/originals/originals-entry";
+import { ProviderGamesSection, categoryLabel } from "@/components/games/provider-games-section";
 
 const STATUS_TABS = [
   { key: "ALL", label: "All", apiStatus: undefined },
@@ -135,10 +140,10 @@ function TournamentsListing() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-1">
-        <h1 className="text-xl font-black text-white">{activeGame ? activeGame.name : "All Tournaments"}</h1>
-      </div>
-      <p className="text-sm text-white/45 mb-4">{tournaments?.length ?? 0} tournaments available</p>
+      <p className="text-sm text-white/45 mb-4">
+        {activeGame ? `${activeGame.name} · ` : ""}
+        {tournaments?.length ?? 0} tournaments available
+      </p>
 
       {/* Status tabs */}
       <div className="flex gap-2 mb-3 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
@@ -223,10 +228,70 @@ function TournamentsListing() {
   );
 }
 
+const CATEGORY_ICONS: Record<string, LucideIcon> = { slots: Sparkles, live_casino: Radio, sportsbook: Trophy };
+
+/** Games lobby: big tiles pick what you play. Tournaments and Originals are ours; the rest come from the casino provider. */
+function GamesLobby() {
+  const searchParams = useSearchParams();
+  const [tab, setTab] = useState<string>(searchParams.get("tab") ?? "tournaments");
+  const { data: originals } = useOriginals();
+  const { data: provider } = useProviderGames();
+
+  const hasOriginals = (originals?.games.length ?? 0) > 0;
+  const categories = provider?.categories ?? [];
+  const countOf = (c: string) => (provider?.games ?? []).filter((g) => g.category === c).length;
+
+  const tiles: { key: string; label: string; sub: string; icon: LucideIcon }[] = [
+    { key: "tournaments", label: "Tournaments", sub: "Free Fire & more", icon: Trophy },
+    ...(hasOriginals ? [{ key: "originals", label: "Originals", sub: `${originals?.games.length} games`, icon: Dices }] : []),
+    ...categories.map((c) => ({ key: c, label: categoryLabel(c), sub: `${countOf(c)} ${countOf(c) === 1 ? "game" : "games"}`, icon: CATEGORY_ICONS[c] ?? Spade })),
+  ];
+  // A deep link to something that is switched off falls back to tournaments instead of an empty page.
+  const active = tiles.some((t) => t.key === tab) ? tab : "tournaments";
+
+  return (
+    <div>
+      <h1 className="text-xl font-black text-white mb-3">Games</h1>
+
+      <div role="tablist" aria-label="Game types" className="flex gap-2.5 overflow-x-auto no-scrollbar snap-x -mx-4 px-4 scroll-px-4 pb-1 mb-5 sm:mx-0 sm:px-0">
+        {tiles.map((t) => {
+          const on = t.key === active;
+          return (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              ref={(el) => {
+                if (on && el) el.scrollIntoView({ inline: "center", block: "nearest" });
+              }}
+              onClick={() => setTab(t.key)}
+              className={cn(
+                "force-dark shrink-0 snap-start w-[112px] rounded-2xl border px-2 py-3 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60",
+                on ? "border-gold/70 bg-[#1E1A0E] shadow-[0_0_0_1px_rgba(251,191,36,0.25)]" : "border-[#26314F] bg-[#111A33]"
+              )}
+            >
+              <span className={cn("mx-auto flex h-11 w-11 items-center justify-center rounded-full ring-1", on ? "bg-gold/20 ring-gold/50" : "bg-white/5 ring-white/10")}>
+                <t.icon className={cn("h-5 w-5", on ? "text-gold" : "text-white/70")} />
+              </span>
+              <span className="mt-2 block truncate text-[11px] font-extrabold uppercase text-white">{t.label}</span>
+              <span className="block text-[10px] text-white/45">{t.sub}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {active === "tournaments" && <TournamentsListing />}
+      {active === "originals" && <OriginalsEntry bare />}
+      {active !== "tournaments" && active !== "originals" && <ProviderGamesSection lobby category={active} />}
+    </div>
+  );
+}
+
 export default function TournamentsPage() {
   return (
     <Suspense>
-      <TournamentsListing />
+      <GamesLobby />
     </Suspense>
   );
 }

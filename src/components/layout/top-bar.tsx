@@ -13,7 +13,7 @@ import { MobileMenu } from "./mobile-menu";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 const navLinks = [
-  { href: "/tournaments", label: "Tournaments" },
+  { href: "/tournaments", label: "Games" },
   { href: "/games", label: "Games" },
   { href: "/leaderboard", label: "Leaderboard" },
   { href: "/referral", label: "Refer & Earn" },

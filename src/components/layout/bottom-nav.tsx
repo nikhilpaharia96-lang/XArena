@@ -19,7 +19,7 @@ interface NavItem {
 // them.
 const items: NavItem[] = [
   { href: "/", label: "Home", icon: House, isActive: (p) => p === "/" },
-  { href: "/tournaments", label: "Tournaments", icon: Trophy, isActive: (p) => p.startsWith("/tournaments") },
+  { href: "/tournaments", label: "Games", icon: Trophy, isActive: (p) => p.startsWith("/tournaments") },
   { href: "/teams", label: "Teams", icon: UsersRound, isActive: (p) => p.startsWith("/teams") },
   { href: "/wallet", label: "Wallet", icon: WalletCards, isActive: (p) => p.startsWith("/wallet") },
   { href: "/profile", label: "Profile", icon: UserRound, isActive: (p) => p.startsWith("/profile") },
