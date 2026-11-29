@@ -1,8 +1,6 @@
 "use client";
 
 import { HeroCarousel } from "@/components/home/hero-carousel";
-import { QuickActions } from "@/components/home/quick-actions";
-import { PlayerHud } from "@/components/home/player-hud";
 import { StatsStrip } from "@/components/home/stats-strip";
 import { PopularGames } from "@/components/home/popular-games";
 import { CasinoLobby } from "@/components/home/casino-lobby";
@@ -25,13 +23,10 @@ export default function HomePage() {
   const member = !!me;
   return (
     <div className="space-y-10 sm:space-y-14">
-      {/* Spawn point: the hero sets the mood, the four quick actions are the nearest
-          exits, and the strip underneath tells you where you stand (your own record
-          if you're signed in, the arena's pulse if you're not). */}
       <div className="space-y-3 sm:space-y-4">
         <HeroCarousel />
-        <QuickActions />
-        {me ? <PlayerHud me={me} /> : <StatsStrip />}
+        {/* Platform pulse for visitors; hides itself when there are no tournaments. */}
+        {!member && <StatsStrip />}
       </div>
 
       <PopularGames />
