@@ -14,7 +14,7 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = { slots: Sparkles, live_casin
 
 /** Shared poster-tile shell: 3:4 art, name plate fading to ink, brand underline on hover. */
 const TILE =
-  "poster-card group relative block w-[132px] sm:w-[160px] shrink-0 snap-start aspect-[3/4] overflow-hidden rounded-2xl border border-white/10 bg-[#111A33] focus-visible:outline-none focus-visible:ring-2";
+  "force-dark poster-card group relative block w-[132px] sm:w-[160px] shrink-0 snap-start aspect-[3/4] overflow-hidden rounded-2xl border border-white/10 bg-[#111A33] focus-visible:outline-none focus-visible:ring-2";
 
 function Underline() {
   return (
@@ -53,7 +53,7 @@ function EntryCard({
   return (
     <Link
       href={href}
-      className={`poster-card group relative flex h-40 sm:h-48 flex-col justify-between overflow-hidden rounded-2xl border border-white/10 p-3.5 sm:p-5 focus-visible:outline-none focus-visible:ring-2 ${surface} ${ring}`}
+      className={`force-dark poster-card group relative flex h-40 sm:h-48 flex-col justify-between overflow-hidden rounded-2xl border border-white/10 p-3.5 sm:p-5 focus-visible:outline-none focus-visible:ring-2 ${surface} ${ring}`}
     >
       <div aria-hidden className="arena-grid absolute inset-0" />
       <div aria-hidden className="hero-stripe" />
@@ -89,7 +89,7 @@ function EntryCard({
 
 function LobbySkeleton() {
   return (
-    <section aria-label="Casino and Originals" aria-busy className="force-dark rounded-3xl bg-[#0B1224] border border-[#1B2440] p-3 sm:p-5 space-y-5">
+    <section aria-label="Casino and Originals" aria-busy className="rounded-3xl bg-surface border border-white/10 p-3 sm:p-5 space-y-5">
       <div className="h-6 w-48 rounded bg-white/10 animate-pulse" />
       <div className="grid grid-cols-2 gap-3">
         <div className="h-40 sm:h-48 rounded-2xl bg-white/5 animate-pulse" />
@@ -129,7 +129,7 @@ export function CasinoLobby() {
   const casinoHref = `/tournaments?tab=${encodeURIComponent(categories[0] ?? "tournaments")}`;
 
   return (
-    <section aria-label="Casino and Originals" className="force-dark rounded-3xl bg-[#0B1224] border border-[#1B2440] p-3 sm:p-5 space-y-5">
+    <section aria-label="Casino and Originals" className="rounded-3xl bg-surface border border-white/10 p-3 sm:p-5 space-y-5">
       <SectionHeader title="Casino & Originals" subtitle="Instant games, played straight from your wallet" icon={Dices} />
 
       <div className={`grid gap-3 ${hasCasino && hasOriginals ? "grid-cols-2" : "grid-cols-1"}`}>
@@ -168,7 +168,7 @@ export function CasinoLobby() {
               <Link
                 key={c}
                 href={`/tournaments?tab=${encodeURIComponent(c)}`}
-                className="group shrink-0 snap-start flex items-center gap-2.5 rounded-full border border-[#26314F] bg-[#111A33] py-1.5 pl-1.5 pr-4 hover:border-gold/60 active:scale-[0.97] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
+                className="group shrink-0 snap-start flex items-center gap-2.5 rounded-full border border-white/10 bg-surface-2 py-1.5 pl-1.5 pr-4 hover:border-gold/60 active:scale-[0.97] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gold text-[#020617]">
                   <Icon className="h-4 w-4" strokeWidth={2.4} />
