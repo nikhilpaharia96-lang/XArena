@@ -30,6 +30,9 @@ export async function GET(req: Request) {
     const url = new URL(req.url);
     const category = url.searchParams.get("category");
     const search = url.searchParams.get("search")?.trim().slice(0, 60);
+    const provider = url.searchParams.get("provider")?.trim().slice(0, 60);
+    const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 40, 1), 100);
+    const offset = Math.max(Number(url.searchParams.get("offset")) || 0, 0);
 
     const rows = db
       .prepare(
@@ -46,13 +49,19 @@ export async function GET(req: Request) {
         return false;
       }
     });
+    // Filter chips are built from everything that is playable, not from the current filter.
+    const playable = games;
     if (category) games = games.filter((g) => g.category === category);
+    if (provider) games = games.filter((g) => g.providerName === provider);
     if (search) games = games.filter((g) => `${g.title} ${g.providerName}`.toLowerCase().includes(search.toLowerCase()));
 
-    const categories = Array.from(new Set(rows.map((r) => r.category))).sort();
+    const categories = Array.from(new Set(playable.map((r) => r.category))).sort();
+    const providerNames = Array.from(new Set(playable.filter((g) => !category || g.category === category).map((r) => r.providerName))).sort();
     return ok({
       categories,
-      games: games.slice(0, 500).map((g) => ({
+      providers: providerNames,
+      total: games.length,
+      games: games.slice(offset, offset + limit).map((g) => ({
         id: g.id,
         title: g.title,
         provider: g.providerName,

@@ -5,18 +5,9 @@ import { useGames } from "@/hooks/use-tournaments";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { posterForGame } from "@/components/home/game-card";
-import { Gamepad2 } from "lucide-react";
+import { ChevronRight, Dices, Gamepad2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { FREE_FIRE_GAME_SLUG, FREE_FIRE_ROUTE } from "@/lib/free-fire-categories";
-import { OriginalsEntry } from "@/components/originals/originals-entry";
-import { ProviderGamesSection } from "@/components/games/provider-games-section";
-
-const DEMOS = [
-  { href: "/demo/color-prediction", title: "Color Prediction", sub: "Pick a colour or number", tone: "from-purple-700 to-green-700" },
-  { href: "/demo/aviator", title: "Aviator", sub: "Cash out before it flies", tone: "from-red-800 to-zinc-900" },
-  { href: "/demo/roulette", title: "Roulette", sub: "European wheel, 0-36", tone: "from-emerald-800 to-zinc-900" },
-  { href: "/demo/fortune-gems", title: "Fortune Gems", sub: "3x3 gem slot", tone: "from-fuchsia-800 to-indigo-900" },
-];
 
 export default function GamesPage() {
   const { data: games, isLoading } = useGames();
@@ -64,23 +55,18 @@ export default function GamesPage() {
         <EmptyState icon={Gamepad2} title="No games available yet" />
       )}
 
-      <section className="mt-10">
-        <h2 className="text-xl font-black text-white">Casino</h2>
-        <p className="text-xs text-white/60 mt-1 mb-3">Try the free demos first — virtual points, no real money.</p>
-        <div className="grid grid-cols-2 gap-2.5">
-          {DEMOS.map((d) => (
-            <Link key={d.href} href={d.href} className={`force-dark rounded-2xl border border-white/10 bg-gradient-to-br ${d.tone} p-3.5 min-h-[84px] active:scale-[0.98] transition-transform`}>
-              <p className="text-[11px] font-bold tracking-wide text-white/70">FREE DEMO</p>
-              <p className="mt-1 text-base font-black text-white leading-tight">{d.title}</p>
-              <p className="text-[11px] text-white/70 mt-0.5">{d.sub}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <div className="mt-8"><OriginalsEntry /></div>
-
-      <ProviderGamesSection />
+      <Link
+        href="/originals"
+        className="force-dark mt-8 flex items-center gap-4 rounded-3xl border border-violet/40 bg-gradient-to-br from-[#312E81] via-[#4C1D95] to-[#9A3412] p-5 active:scale-[0.99] transition-transform"
+      >
+        <span className="h-14 w-14 shrink-0 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center"><Dices className="h-7 w-7 text-white" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs font-bold tracking-wide text-white/70">NEW · CASINO</span>
+          <span className="block text-xl font-black text-white leading-tight">Slots, Live Casino &amp; Originals</span>
+          <span className="block text-xs text-white/75 mt-0.5">Thousands of games, played from your wallet</span>
+        </span>
+        <ChevronRight className="h-5 w-5 text-white/70 shrink-0" />
+      </Link>
     </div>
   );
 }

@@ -3,9 +3,8 @@
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Dices, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/cn";
 import { formatPaiseExact } from "@/lib/format";
 import { useWallet } from "@/hooks/use-wallet";
@@ -21,10 +20,18 @@ import { GemsGame } from "@/components/originals/table/gems-game";
 import { AviatorGame } from "@/components/originals/table/aviator-game";
 import { CrashGame } from "@/components/originals/crash-game";
 import { COVERS, ORDER, OriginalsEntry } from "@/components/originals/originals-entry";
+import { ProviderGamesSection } from "@/components/games/provider-games-section";
 import { FairnessPanel } from "@/components/originals/fairness-panel";
 import { HistoryList } from "@/components/originals/history-list";
 
 const TITLES: Record<GameKey, string> = { DICE: "Dice", COINFLIP: "Coin Flip", MINES: "Mines", CRASH: "Crash", SLOT: "Garuda Ascent", COINS: "Lakshmi Coins", COLOR: "Color Prediction", AVIATOR: "Aviator", ROULETTE: "Roulette", GEMS: "Fortune Gems" };
+
+const DEMOS = [
+  { href: "/demo/color-prediction", title: "Color Prediction", sub: "Pick a colour or number", tone: "from-purple-700 to-green-700" },
+  { href: "/demo/aviator", title: "Aviator", sub: "Cash out before it flies", tone: "from-red-800 to-zinc-900" },
+  { href: "/demo/roulette", title: "Roulette", sub: "European wheel, 0-36", tone: "from-emerald-800 to-zinc-900" },
+  { href: "/demo/fortune-gems", title: "Fortune Gems", sub: "3x3 gem slot", tone: "from-fuchsia-800 to-indigo-900" },
+];
 
 function OriginalsContent() {
   const { data, isLoading } = useOriginals();
@@ -35,8 +42,6 @@ function OriginalsContent() {
 
   if (isLoading) return <Skeleton className="h-72 rounded-2xl" />;
   const games = data?.games ?? [];
-  if (games.length === 0) return <EmptyState icon={Dices} title="XArena Originals are not available right now" />;
-
   const balance = wallet ? wallet.depositBalance + wallet.winningBalance + wallet.bonusBalance : 0; // spendable only (locked excluded)
   const BalanceChip = (
     <Link href="/wallet" className="shrink-0 rounded-full border border-white/10 bg-surface px-3.5 h-10 inline-flex items-center gap-1.5 text-sm font-bold text-white active:bg-white/10">
@@ -49,7 +54,7 @@ function OriginalsContent() {
   // No game picked: the casino lobby.
   if (!current) {
     return (
-      <div className="max-w-2xl mx-auto space-y-5">
+      <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-black text-white">Casino</h1>
@@ -57,10 +62,28 @@ function OriginalsContent() {
           </div>
           {BalanceChip}
         </div>
-        <OriginalsEntry bare />
-        <p className="text-[11px] text-white/50 text-center flex items-center justify-center gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-signal" /> Every result is verifiable · Play responsibly. 18+ only.
-        </p>
+        {games.length > 0 && (
+          <section>
+            <h2 className="text-lg font-black text-white mb-0.5">XArena Originals</h2>
+            <p className="text-xs text-white/60 mb-3 flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-signal" /> Provably fair · played from your wallet</p>
+            <OriginalsEntry bare />
+          </section>
+        )}
+        <section>
+          <h2 className="text-lg font-black text-white mb-0.5">Free demos</h2>
+          <p className="text-xs text-white/60 mb-3">Virtual points — no real money.</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+            {DEMOS.map((d) => (
+              <Link key={d.href} href={d.href} className={`force-dark rounded-2xl border border-white/10 bg-gradient-to-br ${d.tone} p-3.5 min-h-[84px] active:scale-[0.98] transition-transform`}>
+                <p className="text-[11px] font-bold tracking-wide text-white/70">FREE DEMO</p>
+                <p className="mt-1 text-base font-black text-white leading-tight">{d.title}</p>
+                <p className="text-[11px] text-white/70 mt-0.5">{d.sub}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+        <ProviderGamesSection />
+        <p className="text-[11px] text-white/50 text-center">Play responsibly. 18+ only.</p>
         <HistoryList />
       </div>
     );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
 
 export interface ProviderGame {
@@ -13,8 +13,14 @@ export interface ProviderGame {
 
 export interface ProviderGamesResponse {
   categories: string[];
+  providers: string[];
+  total: number;
   games: ProviderGame[];
 }
+
+export const PAGE_SIZE = 40;
+
+export interface GameFilters { category?: string; provider?: string; search?: string }
 
 export interface LaunchResponse {
   gameUrl: string;
@@ -25,10 +31,23 @@ export interface LaunchResponse {
   category: string | null;
 }
 
-export function useProviderGames(category?: string) {
-  return useQuery<ProviderGamesResponse>({
-    queryKey: ["provider-games", category ?? "all"],
-    queryFn: () => api.get(`/api/provider-games${category ? `?category=${encodeURIComponent(category)}` : ""}`),
+/** Paged: BETNEX has thousands of titles, so the list loads PAGE_SIZE at a time. */
+export function useProviderGames(f: GameFilters) {
+  return useInfiniteQuery<ProviderGamesResponse>({
+    queryKey: ["provider-games", f.category ?? "all", f.provider ?? "all", f.search ?? ""],
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) => {
+      const q = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(pageParam) });
+      if (f.category) q.set("category", f.category);
+      if (f.provider) q.set("provider", f.provider);
+      if (f.search) q.set("search", f.search);
+      return api.get(`/api/provider-games?${q}`);
+    },
+    getNextPageParam: (last, pages) => {
+      const loaded = pages.reduce((n, p) => n + p.games.length, 0);
+      return loaded < last.total ? loaded : undefined;
+    },
+    placeholderData: keepPreviousData,
     staleTime: 5 * 60_000,
   });
 }
