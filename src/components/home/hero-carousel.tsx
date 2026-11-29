@@ -29,9 +29,7 @@ import { posterForGame } from "./game-card";
 const SLIDE_MS = 5500;
 
 const SLIDE_BOX =
-  "force-dark hud-corners relative shrink-0 w-full sm:w-[92%] min-h-[19rem] sm:min-h-[22rem] lg:min-h-[25rem] rounded-3xl snap-center overflow-hidden border border-white/10 flex flex-col justify-end p-5 sm:p-7";
-
-const pad2 = (n: number) => String(n).padStart(2, "0");
+  "force-dark hud-corners relative shrink-0 w-full sm:w-[92%] min-h-[19rem] sm:min-h-[22rem] lg:min-h-[25rem] rounded-3xl snap-center overflow-hidden border border-white/10 flex flex-col justify-end p-5 pb-11 sm:p-7 sm:pb-12";
 
 /**
  * Shared poster frame for every built-in slide: artwork, readability overlays
@@ -328,55 +326,53 @@ export function HeroCarousel() {
       </div>
 
       {slideCount > 1 && (
-        <div className="mt-3 flex items-center gap-3">
+        <>
+          {/* Dots sit on the slide, bottom-left: the current one is a red pill that fills as autoplay runs. */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-3 sm:bottom-4 z-10 px-5 sm:px-7 sm:w-[92%]">
+            <div className="pointer-events-auto flex w-fit items-center gap-2" role="tablist" aria-label="Hero slides">
+              {Array.from({ length: slideCount }).map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === active}
+                  aria-label={`Go to slide ${i + 1}`}
+                  onClick={() => goTo(i)}
+                  className="flex h-6 items-center"
+                >
+                  {i === active ? (
+                    <span className="relative block h-2 w-10 overflow-hidden rounded-full bg-[#FF1744]/30 shadow-[0_0_10px_rgba(255,23,68,0.6)]">
+                      <span
+                        key={`${active}-${cycle}`}
+                        className="slide-fill absolute inset-0 bg-[#FF1744]"
+                        style={{ animationDuration: `${SLIDE_MS}ms`, animationPlayState: paused ? "paused" : "running" }}
+                      />
+                    </span>
+                  ) : (
+                    <span className="block h-2 w-2 rounded-full bg-white/30" />
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <button
             type="button"
             onClick={() => goTo(active - 1)}
             aria-label="Previous slide"
-            className="hidden md:flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/5 border border-white/10 text-white/80 hover:bg-white/10 transition-colors"
+            className="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 z-10 h-9 w-9 items-center justify-center rounded-full bg-black/40 border border-white/15 text-white/85 hover:bg-black/60 transition-colors"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
-
-          {/* Segmented progress: finished slides are filled, the current one fills over SLIDE_MS. */}
-          <div className="flex flex-1 items-center gap-1.5 min-w-0" role="tablist" aria-label="Hero slides">
-            {Array.from({ length: slideCount }).map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                role="tab"
-                aria-selected={i === active}
-                aria-label={`Go to slide ${i + 1}`}
-                onClick={() => goTo(i)}
-                className="flex h-6 min-w-0 max-w-[56px] flex-1 items-center"
-              >
-                <span className="relative block h-1 w-full overflow-hidden rounded-full bg-white/15">
-                  {i < active && <span className="absolute inset-0 bg-gold" />}
-                  {i === active && (
-                    <span
-                      key={`${active}-${cycle}`}
-                      className="slide-fill absolute inset-0 bg-gold"
-                      style={{ animationDuration: `${SLIDE_MS}ms`, animationPlayState: paused ? "paused" : "running" }}
-                    />
-                  )}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <span className="shrink-0 font-mono text-[11px] font-bold tabular-nums text-white/50" aria-hidden>
-            {pad2(active + 1)} / {pad2(slideCount)}
-          </span>
-
           <button
             type="button"
             onClick={() => goTo(active + 1)}
             aria-label="Next slide"
-            className="hidden md:flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/5 border border-white/10 text-white/80 hover:bg-white/10 transition-colors"
+            className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 z-10 h-9 w-9 items-center justify-center rounded-full bg-black/40 border border-white/15 text-white/85 hover:bg-black/60 transition-colors"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
-        </div>
+        </>
       )}
     </div>
   );
