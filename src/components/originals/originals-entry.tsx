@@ -6,7 +6,7 @@ import { Coins, Crown, Dices, Gem, Palette, Plane, Sparkles, CircleDot } from "l
 import type { LucideIcon } from "lucide-react";
 import { useOriginals, type GameKey } from "@/hooks/use-originals";
 
-interface Cover {
+export interface Cover {
   title: string;
   /** Cover artwork. Games without art yet get a styled tile instead. */
   art?: string;
@@ -15,9 +15,9 @@ interface Cover {
 }
 
 /** Display order on the Games page. */
-const ORDER: GameKey[] = ["SLOT", "COINS", "GEMS", "AVIATOR", "ROULETTE", "COLOR", "DICE", "COINFLIP", "MINES", "CRASH"];
+export const ORDER: GameKey[] = ["SLOT", "COINS", "GEMS", "AVIATOR", "ROULETTE", "COLOR", "DICE", "COINFLIP", "MINES", "CRASH"];
 
-const COVERS: Record<GameKey, Cover> = {
+export const COVERS: Record<GameKey, Cover> = {
   MINES: { title: "Mines", art: "/images/originals/mines.webp", gradient: "from-[#9B1CF0] to-[#6B0FC4]", icon: Dices },
   CRASH: { title: "Crash", art: "/images/originals/crash.webp", gradient: "from-[#9B1CF0] to-[#6B0FC4]", icon: Dices },
   DICE: { title: "Dice", art: "/images/originals/dice.webp", gradient: "from-[#10A24A] to-[#066B2A]", icon: Dices },
@@ -31,7 +31,7 @@ const COVERS: Record<GameKey, Cover> = {
 };
 
 /** Shown on the Games page only while at least one Original is switched on. */
-export function OriginalsEntry() {
+export function OriginalsEntry({ bare = false }: { bare?: boolean }) {
   const { data } = useOriginals();
   if (!data || data.games.length === 0) return null;
 
@@ -40,11 +40,15 @@ export function OriginalsEntry() {
   const keys = ORDER.filter((k) => enabled.has(k));
 
   return (
-    <section className="mt-10">
-      <h2 className="text-xl font-black text-white flex items-center gap-2">
-        <Dices className="h-5 w-5 text-violet" /> XArena Originals
-      </h2>
-      <p className="text-xs text-white/50 mt-1 mb-4">Instant provably-fair games, played straight from your wallet.</p>
+    <section className={bare ? "" : "mt-10"}>
+      {!bare && (
+        <>
+          <h2 className="text-xl font-black text-white flex items-center gap-2">
+            <Dices className="h-5 w-5 text-violet" /> XArena Originals
+          </h2>
+          <p className="text-xs text-white/50 mt-1 mb-4">Instant provably-fair games, played straight from your wallet.</p>
+        </>
+      )}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
         {keys.map((k) => {
@@ -76,6 +80,7 @@ export function OriginalsEntry() {
                   <p className="absolute bottom-[8%] text-[11px] font-bold tracking-wide text-white/70">ORIGINAL GAME</p>
                 </div>
               )}
+              <span className="absolute top-2.5 right-2.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-black text-black shadow">PLAY</span>
               {demoOnly.has(k) && (
                 <span className="absolute top-2 left-2 rounded-full bg-[#0B1224] border border-[#26314F] px-2 py-0.5 text-[11px] font-bold tracking-wide text-white/90">DEMO</span>
               )}

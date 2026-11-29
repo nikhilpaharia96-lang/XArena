@@ -11,6 +11,13 @@ import { FREE_FIRE_GAME_SLUG, FREE_FIRE_ROUTE } from "@/lib/free-fire-categories
 import { OriginalsEntry } from "@/components/originals/originals-entry";
 import { ProviderGamesSection } from "@/components/games/provider-games-section";
 
+const DEMOS = [
+  { href: "/demo/color-prediction", title: "Color Prediction", sub: "Pick a colour or number", tone: "from-purple-700 to-green-700" },
+  { href: "/demo/aviator", title: "Aviator", sub: "Cash out before it flies", tone: "from-red-800 to-zinc-900" },
+  { href: "/demo/roulette", title: "Roulette", sub: "European wheel, 0-36", tone: "from-emerald-800 to-zinc-900" },
+  { href: "/demo/fortune-gems", title: "Fortune Gems", sub: "3x3 gem slot", tone: "from-fuchsia-800 to-indigo-900" },
+];
+
 export default function GamesPage() {
   const { data: games, isLoading } = useGames();
 
@@ -57,43 +64,21 @@ export default function GamesPage() {
         <EmptyState icon={Gamepad2} title="No games available yet" />
       )}
 
-      <Link
-        href="/demo/color-prediction"
-        className="force-dark mt-10 block rounded-2xl border border-white/10 bg-gradient-to-r from-purple-700 to-green-700 p-4 active:scale-[0.98] transition-transform"
-      >
-        <p className="text-xs font-bold text-white/70">DEMO · VIRTUAL POINTS</p>
-        <p className="text-lg font-black text-white">Color Prediction</p>
-        <p className="text-xs text-white/70">Free to play. No real money.</p>
-      </Link>
+      <section className="mt-10">
+        <h2 className="text-xl font-black text-white">Casino</h2>
+        <p className="text-xs text-white/60 mt-1 mb-3">Try the free demos first — virtual points, no real money.</p>
+        <div className="grid grid-cols-2 gap-2.5">
+          {DEMOS.map((d) => (
+            <Link key={d.href} href={d.href} className={`force-dark rounded-2xl border border-white/10 bg-gradient-to-br ${d.tone} p-3.5 min-h-[84px] active:scale-[0.98] transition-transform`}>
+              <p className="text-[11px] font-bold tracking-wide text-white/70">FREE DEMO</p>
+              <p className="mt-1 text-base font-black text-white leading-tight">{d.title}</p>
+              <p className="text-[11px] text-white/70 mt-0.5">{d.sub}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-      <Link
-        href="/demo/aviator"
-        className="force-dark mt-3 block rounded-2xl border border-white/10 bg-gradient-to-r from-red-800 to-zinc-900 p-4 active:scale-[0.98] transition-transform"
-      >
-        <p className="text-xs font-bold text-white/70">DEMO · VIRTUAL POINTS</p>
-        <p className="text-lg font-black text-white">Aviator</p>
-        <p className="text-xs text-white/70">Cash out before the plane flies away. No real money.</p>
-      </Link>
-
-      <Link
-        href="/demo/roulette"
-        className="force-dark mt-3 block rounded-2xl border border-white/10 bg-gradient-to-r from-emerald-800 to-zinc-900 p-4 active:scale-[0.98] transition-transform"
-      >
-        <p className="text-xs font-bold text-white/70">DEMO · VIRTUAL POINTS</p>
-        <p className="text-lg font-black text-white">Roulette</p>
-        <p className="text-xs text-white/70">European wheel, 0-36. No real money.</p>
-      </Link>
-
-      <Link
-        href="/demo/fortune-gems"
-        className="force-dark mt-3 block rounded-2xl border border-white/10 bg-gradient-to-r from-fuchsia-800 to-indigo-900 p-4 active:scale-[0.98] transition-transform"
-      >
-        <p className="text-xs font-bold text-white/70">DEMO · VIRTUAL POINTS</p>
-        <p className="text-lg font-black text-white">Fortune Gems</p>
-        <p className="text-xs text-white/70">3x3 gem slot, 5 paylines. No real money.</p>
-      </Link>
-
-      <OriginalsEntry />
+      <div className="mt-8"><OriginalsEntry /></div>
 
       <ProviderGamesSection />
     </div>

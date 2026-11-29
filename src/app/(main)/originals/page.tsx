@@ -1,8 +1,9 @@
 "use client";
 
-import { Suspense, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { Dices } from "lucide-react";
+import { Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft, Dices, ShieldCheck } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/cn";
@@ -19,6 +20,7 @@ import { RouletteGame } from "@/components/originals/table/roulette-game";
 import { GemsGame } from "@/components/originals/table/gems-game";
 import { AviatorGame } from "@/components/originals/table/aviator-game";
 import { CrashGame } from "@/components/originals/crash-game";
+import { COVERS, ORDER, OriginalsEntry } from "@/components/originals/originals-entry";
 import { FairnessPanel } from "@/components/originals/fairness-panel";
 import { HistoryList } from "@/components/originals/history-list";
 
@@ -27,38 +29,80 @@ const TITLES: Record<GameKey, string> = { DICE: "Dice", COINFLIP: "Coin Flip", M
 function OriginalsContent() {
   const { data, isLoading } = useOriginals();
   const { data: wallet } = useWallet();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const fromUrl = searchParams.get("game");
-  const [picked, setPicked] = useState<GameKey | null>(null);
-  // A tile on the Games page links here with ?game=KEY; a tab tap overrides it.
-  const selected: GameKey | null = picked ?? (fromUrl && fromUrl in TITLES ? (fromUrl as GameKey) : null);
-  const setSelected = setPicked;
 
   if (isLoading) return <Skeleton className="h-72 rounded-2xl" />;
   const games = data?.games ?? [];
   if (games.length === 0) return <EmptyState icon={Dices} title="XArena Originals are not available right now" />;
 
-  const current = games.find((g) => g.gameKey === selected) ?? games[0];
   const balance = wallet ? wallet.depositBalance + wallet.winningBalance + wallet.bonusBalance : 0; // spendable only (locked excluded)
+  const BalanceChip = (
+    <Link href="/wallet" className="shrink-0 rounded-full border border-white/10 bg-surface px-3.5 h-10 inline-flex items-center gap-1.5 text-sm font-bold text-white active:bg-white/10">
+      <span className="text-[11px] font-semibold text-white/50">Balance</span> {formatPaiseExact(balance)}
+    </Link>
+  );
+
+  const current = fromUrl && fromUrl in TITLES ? games.find((g) => g.gameKey === fromUrl) : undefined;
+
+  // No game picked: the casino lobby.
+  if (!current) {
+    return (
+      <div className="max-w-2xl mx-auto space-y-5">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-black text-white">Casino</h1>
+            <p className="text-sm text-white/60">Instant, provably fair games</p>
+          </div>
+          {BalanceChip}
+        </div>
+        <OriginalsEntry bare />
+        <p className="text-[11px] text-white/50 text-center flex items-center justify-center gap-1.5">
+          <ShieldCheck className="h-3.5 w-3.5 text-signal" /> Every result is verifiable · Play responsibly. 18+ only.
+        </p>
+        <HistoryList />
+      </div>
+    );
+  }
+
+  const keys = ORDER.filter((k) => games.some((g) => g.gameKey === k));
+  const go = (k: GameKey) => router.replace(`/originals?game=${k}`, { scroll: false });
 
   return (
     <div className="max-w-2xl mx-auto space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-black text-white flex items-center gap-2"><Dices className="h-5 w-5 text-violet" /> XArena Originals</h1>
-        <span className="text-sm font-bold text-white">{formatPaiseExact(balance)}</span>
+      <div className="flex items-center justify-between gap-3">
+        <Link href="/originals" className="inline-flex h-11 items-center gap-1.5 -ml-1 pr-2 text-sm font-bold text-white/80 active:text-white">
+          <ArrowLeft className="h-5 w-5" /> Casino
+        </Link>
+        {BalanceChip}
       </div>
-      <div className="flex gap-2 overflow-x-auto">
-        {games.map((g) => (
-          <button
-            key={g.gameKey}
-            type="button"
-            onClick={() => setSelected(g.gameKey)}
-            className={cn("h-10 px-4 rounded-xl text-sm font-bold border whitespace-nowrap", current.gameKey === g.gameKey ? "gradient-brand text-white border-transparent" : "bg-surface-2 text-white/60 border-white/10")}
-          >
-            {TITLES[g.gameKey]}
-          </button>
-        ))}
+
+      <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar -mx-4 px-4" role="tablist" aria-label="Games">
+        {keys.map((k) => {
+          const c = COVERS[k];
+          const on = current.gameKey === k;
+          return (
+            <button
+              key={k}
+              role="tab"
+              aria-selected={on}
+              ref={on ? (el) => el?.scrollIntoView({ inline: "center", block: "nearest" }) : undefined}
+              type="button"
+              onClick={() => go(k)}
+              className={cn(
+                "shrink-0 h-11 px-3.5 rounded-full text-sm font-bold border inline-flex items-center gap-2 whitespace-nowrap transition-colors active:scale-95",
+                on ? "gradient-brand text-white border-transparent shadow-[0_8px_20px_-10px_rgba(37,99,235,0.9)]" : "bg-surface text-white/70 border-white/10"
+              )}
+            >
+              <c.icon className="h-4 w-4" /> {TITLES[k]}
+            </button>
+          );
+        })}
       </div>
+
+      <h1 className="text-xl font-black text-white">{TITLES[current.gameKey]}</h1>
+
       {/* key forces a clean state when switching games */}
       <div className="force-dark rounded-3xl space-y-4">
       {current.gameKey === "DICE" && <DiceGame key="d" cfg={current} balance={balance} />}
@@ -72,7 +116,7 @@ function OriginalsContent() {
       {current.gameKey === "GEMS" && <GemsGame key="ge" cfg={current} balance={balance} />}
       {current.gameKey === "AVIATOR" && <AviatorGame key="av" cfg={current} balance={balance} />}
       </div>
-      <p className="text-[11px] text-white/40 text-center">
+      <p className="text-[11px] text-white/50 text-center">
         House edge {(current.houseEdgeBps / 100).toFixed(1)}% · Max payout {formatPaiseExact(current.maxPayout)} · Play responsibly. 18+ only.
       </p>
       <HistoryList />

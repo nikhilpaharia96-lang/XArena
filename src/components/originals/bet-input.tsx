@@ -32,18 +32,33 @@ export function BetInput({
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <label className="text-xs font-semibold text-white/60">Bet amount (₹)</label>
-        <span className="text-[11px] text-white/40">
+        <label htmlFor="bet-amount" className="text-xs font-semibold text-white/70">Bet amount (₹)</label>
+        <span className="text-[11px] text-white/55">
           Min {formatPaiseExact(min)} · Max {formatPaiseExact(max)}
         </span>
       </div>
       <Input
+        id="bet-amount"
+        enterKeyHint="done"
         inputMode="decimal"
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value.replace(/[^0-9.]/g, ""))}
         error={bad ? `Bet must be between ${formatPaiseExact(min)} and ${formatPaiseExact(max)}` : undefined}
       />
+      <div className="flex gap-2 mt-2 overflow-x-auto no-scrollbar" aria-label="Quick amounts">
+        {[10, 50, 100, 500, 1000].filter((r) => r * 100 >= min && r * 100 <= max).map((r) => (
+          <button
+            key={r}
+            type="button"
+            disabled={disabled}
+            onClick={() => set(r * 100)}
+            className={cn("h-11 min-w-[64px] shrink-0 rounded-xl border text-sm font-bold disabled:opacity-40 active:scale-95 transition-transform", paise === r * 100 ? "border-gold bg-gold/15 text-gold" : "border-white/10 bg-surface-2 text-white/80")}
+          >
+            ₹{r}
+          </button>
+        ))}
+      </div>
       <div className="flex gap-2 mt-2">
         {[
           ["½", () => set(Math.floor(paise / 2))],
@@ -56,7 +71,7 @@ export function BetInput({
             type="button"
             disabled={disabled}
             onClick={fn as () => void}
-            className={cn("flex-1 h-8 rounded-lg bg-surface-2 border border-white/10 text-xs font-bold text-white/70 hover:text-white disabled:opacity-40")}
+            className={cn("flex-1 h-11 rounded-xl bg-surface-2 border border-white/10 text-sm font-bold text-white/70 hover:text-white disabled:opacity-40 active:scale-95 transition-transform")}
           >
             {label as string}
           </button>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ShieldCheck } from "lucide-react";
+import { ChevronDown, ShieldCheck } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,11 +31,14 @@ export function FairnessPanel() {
   };
 
   return (
-    <Card className="p-5 space-y-3">
-      <h3 className="font-black text-white flex items-center gap-2">
-        <ShieldCheck className="h-4 w-4 text-signal" /> Provably fair
-      </h3>
-      <p className="text-xs text-white/50">
+    <Card className="p-0">
+    <details className="group">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-2 px-5 font-black text-white [&::-webkit-details-marker]:hidden">
+        <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-signal" /> Provably fair</span>
+        <ChevronDown className="h-4 w-4 text-white/50 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="space-y-3 px-5 pb-5">
+      <p className="text-xs text-white/60">
         Each result is derived from a server seed (shown here only as a hash until you rotate), your client seed and a bet counter. Rotate to reveal the old server seed and verify past rounds yourself.
       </p>
       {data && (
@@ -61,6 +64,8 @@ export function FairnessPanel() {
           ))}
         </div>
       )}
+      </div>
+    </details>
     </Card>
   );
 }
