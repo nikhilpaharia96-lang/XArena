@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Dices, Radio, Sparkles, Spade, Trophy } from "lucide-react";
+import { ArrowRight, Dices, Radio, Sparkles, Spade, Trophy } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useOriginals } from "@/hooks/use-originals";
 import { useProviderGames } from "@/hooks/use-provider-games";
@@ -11,6 +11,71 @@ import { categoryLabel } from "@/components/games/provider-games-section";
 import { SectionHeader } from "./section-header";
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = { slots: Sparkles, live_casino: Radio, sportsbook: Trophy };
+
+/** Shared poster-tile shell: 3:4 art, name plate fading to ink, brand underline on hover. */
+const TILE =
+  "poster-card group relative block w-[132px] sm:w-[160px] shrink-0 snap-start aspect-[3/4] overflow-hidden rounded-2xl border border-white/10 bg-[#111A33] focus-visible:outline-none focus-visible:ring-2";
+
+function Underline() {
+  return (
+    <span
+      aria-hidden
+      className="absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-gold transition-transform duration-300 group-hover:scale-x-100 group-focus-visible:scale-x-100"
+    />
+  );
+}
+
+/**
+ * One of the two big entry doors (Casino / Originals). Flat gradient, giant ghost icon,
+ * diagonal ribbon, a game-count tag and an explicit "Play Now" call to action.
+ */
+function EntryCard({
+  href,
+  title,
+  sub,
+  count,
+  icon: Icon,
+  surface,
+  iconTone,
+  ring,
+}: {
+  href: string;
+  title: string;
+  sub: string;
+  count: number;
+  icon: LucideIcon;
+  surface: string;
+  iconTone: string;
+  ring: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className={`poster-card group relative flex h-40 sm:h-48 flex-col justify-between overflow-hidden rounded-2xl border border-white/10 p-3.5 sm:p-5 focus-visible:outline-none focus-visible:ring-2 ${surface} ${ring}`}
+    >
+      <div aria-hidden className="arena-grid absolute inset-0" />
+      <div aria-hidden className="hero-stripe" />
+      <Icon aria-hidden className={`absolute -right-5 -bottom-6 h-36 w-36 sm:h-44 sm:w-44 ${iconTone}`} strokeWidth={1.1} />
+
+      <div className="relative flex items-start justify-between gap-2">
+        <span className="tag-slant inline-flex items-center gap-1.5 bg-gold py-1 pl-2.5 pr-4 text-[10px] font-black uppercase tracking-widest text-[#020617]">
+          <Icon className="h-3 w-3" /> {count} {count === 1 ? "game" : "games"}
+        </span>
+      </div>
+
+      <div className="relative">
+        <h3 className="font-display text-2xl sm:text-3xl font-black italic uppercase leading-none tracking-tight text-white">{title}</h3>
+        <p className="mt-1 text-[11px] sm:text-xs text-white/65">{sub}</p>
+        <span className="mt-2.5 inline-flex h-8 items-center gap-1.5 rounded-full bg-white pl-3.5 pr-1.5 text-xs font-black text-[#020617]">
+          Play Now
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gold transition-transform group-hover:translate-x-0.5">
+            <ArrowRight className="h-3 w-3" />
+          </span>
+        </span>
+      </div>
+    </Link>
+  );
+}
 
 /**
  * Casino lobby between Popular Games and Featured Tournament: two big entry cards
@@ -33,35 +98,36 @@ export function CasinoLobby() {
   const categories = provider?.categories ?? [];
   const countOf = (c: string) => games.filter((g) => g.category === c).length;
   const featured = games.filter((g) => g.imageUrl).slice(0, 12);
+  const casinoHref = `/tournaments?tab=${encodeURIComponent(categories[0] ?? "tournaments")}`;
 
   return (
-    <section aria-label="Casino and Originals" className="force-dark rounded-3xl bg-[#0B1224] border border-[#1B2440] p-3 sm:p-5 space-y-4">
+    <section aria-label="Casino and Originals" className="force-dark rounded-3xl bg-[#0B1224] border border-[#1B2440] p-3 sm:p-5 space-y-5">
+      <SectionHeader title="Casino & Originals" subtitle="Instant games, played straight from your wallet" icon={Dices} />
+
       <div className={`grid gap-3 ${hasCasino && hasOriginals ? "grid-cols-2" : "grid-cols-1"}`}>
         {hasCasino && (
-          <Link
-            href={`/tournaments?tab=${encodeURIComponent(categories[0] ?? "tournaments")}`}
-            className="relative h-36 sm:h-44 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#12351F] via-[#0E2A1A] to-[#07140D] p-3.5 active:scale-[0.98] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
-          >
-            <span className="relative z-10 flex items-center gap-1.5 text-sm font-black tracking-wide text-white">
-              <Spade className="h-4 w-4 text-signal" /> CASINO
-            </span>
-            <span className="relative z-10 mt-1 block text-[11px] text-white/60">Slots &amp; live tables</span>
-            <Spade aria-hidden className="absolute -right-4 -bottom-5 h-32 w-32 sm:h-40 sm:w-40 text-signal/25" strokeWidth={1.2} />
-            <span aria-hidden className="absolute right-3 bottom-3 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-b from-[#FBBF24] to-[#B45309] text-lg font-black text-[#3B1D00] shadow-lg ring-2 ring-[#FDE68A]/60">₹</span>
-          </Link>
+          <EntryCard
+            href={casinoHref}
+            title="Casino"
+            sub="Slots & live tables"
+            count={games.length}
+            icon={Spade}
+            surface="bg-gradient-to-br from-[#12351F] via-[#0E2A1A] to-[#07140D]"
+            iconTone="text-signal/25"
+            ring="focus-visible:ring-signal/60"
+          />
         )}
         {hasOriginals && (
-          <Link
+          <EntryCard
             href="/originals"
-            className="relative h-36 sm:h-44 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#2A1250] via-[#1B0F3A] to-[#0C0722] p-3.5 active:scale-[0.98] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet/60"
-          >
-            <span className="relative z-10 flex items-center gap-1.5 text-sm font-black tracking-wide text-white">
-              <Dices className="h-4 w-4 text-gold" /> ORIGINALS
-            </span>
-            <span className="relative z-10 mt-1 block text-[11px] text-white/60">Instant, provably fair</span>
-            <Dices aria-hidden className="absolute -right-3 -bottom-4 h-32 w-32 sm:h-40 sm:w-40 text-violet/30" strokeWidth={1.2} />
-            <span aria-hidden className="absolute right-3 bottom-3 rounded-lg bg-gradient-to-b from-[#A855F7] to-[#6D28D9] px-2.5 py-1 text-xs font-black text-white shadow-lg ring-2 ring-white/30">{keys.length} games</span>
-          </Link>
+            title="Originals"
+            sub="Instant, provably fair"
+            count={keys.length}
+            icon={Dices}
+            surface="bg-gradient-to-br from-[#2A1250] via-[#1B0F3A] to-[#0C0722]"
+            iconTone="text-violet/30"
+            ring="focus-visible:ring-violet/60"
+          />
         )}
       </div>
 
@@ -73,13 +139,17 @@ export function CasinoLobby() {
               <Link
                 key={c}
                 href={`/tournaments?tab=${encodeURIComponent(c)}`}
-                className="shrink-0 snap-start w-[116px] rounded-2xl border border-[#26314F] bg-[#111A33] px-2 py-3 text-center active:scale-[0.97] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
+                className="group shrink-0 snap-start flex items-center gap-2.5 rounded-full border border-[#26314F] bg-[#111A33] py-1.5 pl-1.5 pr-4 hover:border-gold/60 active:scale-[0.97] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
               >
-                <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-b from-[#FBBF24]/25 to-[#B45309]/20 ring-1 ring-gold/30">
-                  <Icon className="h-5 w-5 text-gold" />
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gold text-[#020617]">
+                  <Icon className="h-4 w-4" strokeWidth={2.4} />
                 </span>
-                <span className="mt-2 block truncate text-[11px] font-extrabold text-white uppercase">{categoryLabel(c)}</span>
-                <span className="block text-[10px] text-white/45">{countOf(c)} {countOf(c) === 1 ? "game" : "games"}</span>
+                <span className="text-left leading-tight">
+                  <span className="block text-[11px] font-black uppercase tracking-wide text-white">{categoryLabel(c)}</span>
+                  <span className="block text-[10px] text-white/50">
+                    {countOf(c)} {countOf(c) === 1 ? "game" : "games"}
+                  </span>
+                </span>
               </Link>
             );
           })}
@@ -88,21 +158,22 @@ export function CasinoLobby() {
 
       {featured.length > 0 && (
         <div>
-          <SectionHeader title="Casino Games" subtitle="Slots, live tables and more" href={`/tournaments?tab=${encodeURIComponent(categories[0] ?? "tournaments")}`} />
+          <SectionHeader title="Casino Games" subtitle="Slots, live tables and more" href={casinoHref} />
           <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x -mx-3 px-3 scroll-px-3 sm:mx-0 sm:px-0">
             {featured.map((g) => (
               <Link
                 key={g.id}
                 href={`/tournaments?tab=${encodeURIComponent(g.category)}`}
                 aria-label={`Open ${g.title}`}
-                className="group relative block w-[132px] sm:w-[160px] shrink-0 snap-start aspect-[3/4] overflow-hidden rounded-2xl border border-white/10 bg-[#111A33] active:scale-[0.97] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
+                className={`${TILE} focus-visible:ring-signal/60`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={g.imageUrl as string} alt={g.title} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]" />
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-2 pb-2 pt-6">
-                  <span className="block truncate text-xs font-bold text-white">{g.title}</span>
-                  <span className="block truncate text-[10px] text-white/55">{g.provider}</span>
+                <img src={g.imageUrl as string} alt={g.title} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.05]" />
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/75 to-transparent px-2.5 pb-3 pt-10">
+                  <span className="block truncate text-xs font-black uppercase italic text-white">{g.title}</span>
+                  <span className="block truncate text-[10px] font-semibold text-gold">{g.provider}</span>
                 </span>
+                <Underline />
               </Link>
             ))}
           </div>
@@ -117,26 +188,22 @@ export function CasinoLobby() {
               const c = COVERS[k];
               const Icon = c.icon;
               return (
-                <Link
-                  key={k}
-                  href={`/originals?game=${k}`}
-                  aria-label={`Play ${c.title}`}
-                  className="group relative block w-[132px] sm:w-[160px] shrink-0 snap-start aspect-[3/4] overflow-hidden rounded-2xl border border-white/10 active:scale-[0.97] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet/60"
-                >
+                <Link key={k} href={`/originals?game=${k}`} aria-label={`Play ${c.title}`} className={`${TILE} focus-visible:ring-violet/60`}>
                   {c.art ? (
-                    <Image src={c.art} alt={c.title} fill sizes="160px" className="object-cover transition-transform duration-300 group-hover:scale-[1.04]" />
+                    <Image src={c.art} alt={c.title} fill sizes="160px" className="object-cover transition-transform duration-300 group-hover:scale-[1.05]" />
                   ) : (
                     <div className={`absolute inset-0 bg-gradient-to-b ${c.gradient} flex flex-col items-center`}>
                       <div className="mt-[18%] flex h-14 w-14 items-center justify-center rounded-full bg-white/15 border border-white/25">
                         <Icon className="h-7 w-7 text-white" />
                       </div>
-                      <p className="mt-auto mb-[24%] px-2 text-center text-[17px] leading-[1.05] font-black text-white">{c.title}</p>
+                      <p className="mt-auto mb-[24%] px-2 text-center text-[17px] leading-[1.05] font-black italic uppercase text-white">{c.title}</p>
                       <p className="absolute bottom-[8%] text-[9px] font-bold tracking-wide text-white/70">ORIGINAL GAME</p>
                     </div>
                   )}
                   {demoOnly.has(k) && (
-                    <span className="absolute top-2 left-2 rounded-full bg-[#0B1224]/90 border border-[#26314F] px-2 py-0.5 text-[10px] font-bold tracking-wide text-white/90">DEMO</span>
+                    <span className="tag-slant absolute top-2 left-0 bg-gold py-0.5 pl-2 pr-3.5 text-[10px] font-black tracking-wide text-[#020617]">DEMO</span>
                   )}
+                  <Underline />
                 </Link>
               );
             })}
