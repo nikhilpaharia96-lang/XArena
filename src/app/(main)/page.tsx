@@ -15,7 +15,6 @@ import { Testimonials } from "@/components/home/testimonials";
 import { FaqSection } from "@/components/home/faq-section";
 import { AppDownloadBanner } from "@/components/home/app-download-banner";
 import { SupportCta } from "@/components/home/support-cta";
-import { PlayerDashboard } from "@/components/home/player-dashboard";
 import { useCurrentUser } from "@/hooks/use-auth";
 
 export default function HomePage() {
@@ -23,7 +22,6 @@ export default function HomePage() {
   const member = !!me;
   return (
     <div className="space-y-10 sm:space-y-14">
-      {member && <PlayerDashboard />}
       <HeroCarousel />
       <PopularGames />
       <CasinoLobby />
