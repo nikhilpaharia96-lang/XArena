@@ -6,7 +6,7 @@ import { Coins, Crown, Dices, Gem, Palette, Plane, Sparkles, CircleDot } from "l
 import type { LucideIcon } from "lucide-react";
 import { useOriginals, type GameKey } from "@/hooks/use-originals";
 
-interface Cover {
+export interface Cover {
   title: string;
   /** Cover artwork. Games without art yet get a styled tile instead. */
   art?: string;
@@ -15,9 +15,9 @@ interface Cover {
 }
 
 /** Display order on the Games page. */
-const ORDER: GameKey[] = ["SLOT", "COINS", "GEMS", "AVIATOR", "ROULETTE", "COLOR", "DICE", "COINFLIP", "MINES", "CRASH"];
+export const ORDER: GameKey[] = ["SLOT", "COINS", "GEMS", "AVIATOR", "ROULETTE", "COLOR", "DICE", "COINFLIP", "MINES", "CRASH"];
 
-const COVERS: Record<GameKey, Cover> = {
+export const COVERS: Record<GameKey, Cover> = {
   MINES: { title: "Mines", art: "/images/originals/mines.webp", gradient: "from-[#9B1CF0] to-[#6B0FC4]", icon: Dices },
   CRASH: { title: "Crash", art: "/images/originals/crash.webp", gradient: "from-[#9B1CF0] to-[#6B0FC4]", icon: Dices },
   DICE: { title: "Dice", art: "/images/originals/dice.webp", gradient: "from-[#10A24A] to-[#066B2A]", icon: Dices },

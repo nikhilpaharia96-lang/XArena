@@ -69,7 +69,7 @@ export function ProviderGamesSection() {
   };
 
   return (
-    <section className="mt-10">
+    <section id="casino" className="mt-10 scroll-mt-20">
       <div className="flex items-center justify-between gap-3 mb-4">
         <h2 className="text-xl font-black text-white flex items-center gap-2">
           <Dices className="h-5 w-5 text-violet" /> Casino Games

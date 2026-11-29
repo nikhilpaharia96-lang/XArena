@@ -2,6 +2,7 @@
 
 import { HeroCarousel } from "@/components/home/hero-carousel";
 import { PopularGames } from "@/components/home/popular-games";
+import { CasinoLobby } from "@/components/home/casino-lobby";
 import { FeaturedTournament } from "@/components/home/featured-tournament";
 import { UpcomingTournaments } from "@/components/home/upcoming-tournaments";
 import { HowItWorks } from "@/components/home/how-it-works";
@@ -25,6 +26,7 @@ export default function HomePage() {
       {member && <PlayerDashboard />}
       <HeroCarousel />
       <PopularGames />
+      <CasinoLobby />
       <FeaturedTournament />
       <UpcomingTournaments />
       {/* Newcomers get the explainer; returning players get straight to the action. */}
