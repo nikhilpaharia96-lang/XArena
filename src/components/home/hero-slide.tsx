@@ -45,7 +45,7 @@ export function HeroSlide({ slide, className, priority }: { slide: HeroSlideCont
   return (
     <div
       className={cn(
-        "force-dark relative shrink-0 w-full sm:w-[92%] h-[19rem] sm:h-[22rem] lg:h-[25rem] rounded-3xl snap-center overflow-hidden border border-white/10 flex flex-col justify-end p-5 sm:p-7",
+        "force-dark hud-corners relative shrink-0 w-full sm:w-[92%] h-[19rem] sm:h-[22rem] lg:h-[25rem] rounded-3xl snap-center overflow-hidden border border-white/10 flex flex-col justify-end p-5 sm:p-7",
         className
       )}
     >
@@ -56,14 +56,15 @@ export function HeroSlide({ slide, className, priority }: { slide: HeroSlideCont
       />
       <div className="absolute inset-0 bg-gradient-to-r from-void via-void/80 to-void/5 sm:via-void/65 sm:to-transparent" />
       <div className="absolute inset-0 bg-gradient-to-t from-void via-void/10 to-transparent" />
+      <div aria-hidden className="hero-stripe hidden sm:block" />
 
       {slide.badgeText && (
-        <span className="relative inline-flex w-fit items-center gap-1.5 rounded-full border border-gold/50 bg-gold/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-gold mb-2">
+        <span className="tag-slant relative inline-flex w-fit items-center gap-1.5 bg-gold py-1 pl-2.5 pr-4 text-[11px] font-black uppercase tracking-widest text-[#020617] mb-2.5">
           <Zap className="h-3 w-3" /> {slide.badgeText}
         </span>
       )}
 
-      <Title className="relative text-white font-display font-black text-3xl sm:text-5xl lg:text-6xl leading-[1.05] mb-2 max-w-[18ch] sm:max-w-[22ch] drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)] line-clamp-3">
+      <Title className="relative text-white font-display font-black italic uppercase text-balance text-[2rem] sm:text-5xl lg:text-6xl leading-[0.98] tracking-tight mb-2.5 max-w-[16ch] sm:max-w-[20ch] drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)] line-clamp-3">
         {slide.title}
       </Title>
 

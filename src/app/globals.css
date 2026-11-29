@@ -447,3 +447,73 @@ a, button, [role="button"] { touch-action: manipulation; }
   background-clip: text;
   color: transparent;
 }
+
+
+/* ==========================================================================
+ * Home page art direction
+ * Flat, opaque graphics only (no blur, no glow) so it stays inside the solid
+ * system above. Every effect here is a plain gradient / clip-path / keyframe.
+ * ========================================================================== */
+
+/* Faint tactical grid, used behind HUD-style panels. */
+.arena-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+html[data-theme="light"] .arena-grid {
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+}
+
+/* Targeting-reticle corner brackets on hero artwork. Sits above the art and
+   below the copy; pointer-events off so it never blocks a tap. */
+.hud-corners { position: relative; }
+.hud-corners::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  pointer-events: none;
+  border-radius: 18px;
+  --b: rgba(255, 255, 255, 0.55);
+  background:
+    linear-gradient(var(--b), var(--b)) top left / 18px 2px no-repeat,
+    linear-gradient(var(--b), var(--b)) top left / 2px 18px no-repeat,
+    linear-gradient(var(--b), var(--b)) top right / 18px 2px no-repeat,
+    linear-gradient(var(--b), var(--b)) top right / 2px 18px no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom left / 18px 2px no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom left / 2px 18px no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom right / 18px 2px no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom right / 2px 18px no-repeat;
+  opacity: 0.7;
+}
+
+/* Diagonal orange ribbon that cuts across the top-right of a hero slide. */
+.hero-stripe {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 46%;
+  height: 100%;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 62%, rgba(249, 115, 22, 0.9) 62.4%, rgba(249, 115, 22, 0.9) 64.2%, transparent 64.6%, transparent 67%, rgba(37, 99, 235, 0.85) 67.4%, rgba(37, 99, 235, 0.85) 68.4%, transparent 68.8%);
+  opacity: 0.8;
+}
+
+/* Hero autoplay progress: the active segment fills over the slide duration. */
+@keyframes slide-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.slide-fill { transform-origin: left center; animation-name: slide-fill; animation-timing-function: linear; animation-fill-mode: forwards; }
+
+/* Angled "esports" tag shape (cut on the right edge). */
+.tag-slant { clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 100%, 0 100%); }
+
+/* Section accent bar: a skewed brand-gradient blade. */
+.section-blade { background: linear-gradient(180deg, var(--color-gold), var(--color-violet)); transform: skewX(-14deg); }
+
+/* Poster card lift. Hover-capable devices only, so touch never gets stuck states. */
+@media (hover: hover) {
+  .poster-card { transition: transform 0.2s ease, border-color 0.2s ease; }
+  .poster-card:hover { transform: translateY(-3px); border-color: rgba(249, 115, 22, 0.55); }
+}

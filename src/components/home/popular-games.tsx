@@ -25,13 +25,13 @@ export function PopularGames() {
   return (
     <section>
       <SectionHeader title="Popular Games" subtitle="Pick your battleground" href="/games" />
-      <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x -mx-4 px-4 scroll-px-4 md:mx-0 md:px-0 md:flex-wrap">
+      <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x -mx-4 px-4 scroll-px-4 md:mx-0 md:px-0 md:grid md:grid-cols-4 lg:grid-cols-7 md:overflow-visible">
         {isLoading ? (
-          Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-[92px] w-[84px] shrink-0 rounded-2xl" />)
+          Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="aspect-[3/4] w-[136px] sm:w-[152px] md:w-auto shrink-0 rounded-2xl" />)
         ) : games && games.length > 0 ? (
-          games.map((g) => <GameCard key={g.id} game={g} tournamentCount={countsByGame.get(g.id) ?? 0} />)
+          games.map((g) => <GameCard key={g.id} game={g} tournamentCount={countsByGame.get(g.id) ?? 0} className="md:w-auto" />)
         ) : (
-          <div className="w-full">
+          <div className="w-full md:col-span-full">
             <EmptyState icon={Gamepad2} title="No games yet" description="Games will show up here once they're added." className="py-8" />
           </div>
         )}
