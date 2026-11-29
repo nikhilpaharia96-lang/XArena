@@ -20,7 +20,6 @@ import {
 import { useTournaments } from "@/hooks/use-tournaments";
 import { useBanners } from "@/hooks/use-banners";
 import { HeroSlide } from "./hero-slide";
-import { BATTLE_GHOST_CTA, BATTLE_PRIMARY_CTA, BATTLE_RED_TEXT, BattleBackdrop } from "./battle-style";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatPaise } from "@/lib/format";
 import { posterForGame } from "./game-card";
@@ -42,14 +41,12 @@ function SlideFrame({
   position,
   overlay = "side",
   delay = 0,
-  battle = false,
   children,
 }: {
   art: string | null;
   position: string;
   overlay?: "side" | "bottom";
   delay?: number;
-  battle?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -75,7 +72,7 @@ function SlideFrame({
       ) : (
         <div className="absolute inset-0 bg-gradient-to-t from-void via-void/60 to-black/10" />
       )}
-      {battle ? <BattleBackdrop /> : <div aria-hidden className="hero-stripe hidden sm:block" />}
+      <div aria-hidden className="hero-stripe hidden sm:block" />
       {children}
     </motion.div>
   );
@@ -199,24 +196,31 @@ export function HeroCarousel() {
 
         {!useAdminSlides && (
           <>
-            {/* Brand slide 1 — "Enter the Battle". Owns the page's single <h1>. */}
-            <SlideFrame art="/images/hero-squad.webp" position="78% 12%" battle>
-              <p className="relative mb-2 text-[11px] sm:text-xs font-bold uppercase tracking-[0.35em] text-white/65">Play • Compete • Win</p>
+            {/* Brand slide 1 — the tagline banner. Owns the page's single <h1>. */}
+            <SlideFrame art="/images/hero-squad.webp" position="78% 12%">
+              <div className="relative flex flex-wrap items-center gap-2 mb-3">
+                <SlideTag icon={Trophy}>The Ultimate Gaming Arena</SlideTag>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-signal/40 bg-signal/10 px-3 py-1 text-[11px] font-bold text-signal">
+                  <ShieldCheck className="h-3 w-3" /> Fair &amp; Verified
+                </span>
+              </div>
 
-              <h1 className="relative text-white font-display font-black italic uppercase text-5xl sm:text-7xl leading-[0.9] tracking-tight mb-3 drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]">
-                Enter the
+              <h1 className="relative text-white font-display font-black italic uppercase text-4xl sm:text-6xl leading-[0.95] tracking-tight mb-3">
+                Play.
                 <br />
-                <span className={`pr-2 ${BATTLE_RED_TEXT}`}>Battle</span>
+                Compete.
+                <br />
+                <span className="bg-gradient-to-r from-sky-300 to-blue-500 bg-clip-text text-transparent">Win Big.</span>
               </h1>
-              <p className="relative text-white/80 text-sm max-w-[18rem] sm:max-w-sm mb-4">
-                Join exciting tournaments, build your team and compete with players across India.
+              <p className="relative text-white/80 text-sm max-w-sm mb-4">
+                India&apos;s home for esports. Join tournaments, build your squad and compete with players across the country.
               </p>
               <div className="relative flex flex-wrap items-center gap-2">
-                <Link href="/tournaments" className={BATTLE_PRIMARY_CTA}>
-                  Explore Games <ArrowRight className="h-3.5 w-3.5" />
+                <Link href="/tournaments" className={PRIMARY_CTA}>
+                  Explore Tournaments <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
-                <Link href="/leaderboard" className={BATTLE_GHOST_CTA}>
-                  <Crown className="h-3.5 w-3.5 text-gold" /> Leaderboard
+                <Link href="/signup" className={GHOST_CTA}>
+                  Register Now
                 </Link>
               </div>
             </SlideFrame>
