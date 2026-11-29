@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Zap } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { BATTLE_GHOST_CTA, BATTLE_PRIMARY_CTA, BATTLE_RED_TEXT, BattleBackdrop, splitHeadline } from "./battle-style";
 import { cn } from "@/lib/cn";
 
 export interface HeroSlideContent {
@@ -56,16 +57,23 @@ export function HeroSlide({ slide, className, priority }: { slide: HeroSlideCont
       />
       <div className="absolute inset-0 bg-gradient-to-r from-void via-void/80 to-void/5 sm:via-void/65 sm:to-transparent" />
       <div className="absolute inset-0 bg-gradient-to-t from-void via-void/10 to-transparent" />
+      <BattleBackdrop />
       <div aria-hidden className="hero-stripe hidden sm:block" />
 
       {slide.badgeText && (
-        <span className="tag-slant relative inline-flex w-fit items-center gap-1.5 bg-gold py-1 pl-2.5 pr-4 text-[11px] font-black uppercase tracking-widest text-[#020617] mb-2.5">
-          <Zap className="h-3 w-3" /> {slide.badgeText}
-        </span>
+        <p className="relative mb-2 text-[11px] sm:text-xs font-bold uppercase tracking-[0.35em] text-white/65">{slide.badgeText}</p>
       )}
 
-      <Title className="relative text-white font-display font-black italic uppercase text-balance text-[2rem] sm:text-5xl lg:text-6xl leading-[0.98] tracking-tight mb-2.5 max-w-[16ch] sm:max-w-[20ch] drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)] line-clamp-3">
-        {slide.title}
+      <Title className="relative text-white font-display font-black italic uppercase text-4xl sm:text-6xl lg:text-7xl leading-[0.92] tracking-tight mb-3 max-w-[14ch] sm:max-w-[18ch] drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)] line-clamp-3">
+        {(() => {
+          const { lead, accent } = splitHeadline(slide.title);
+          return (
+            <>
+              {lead && <>{lead} </>}
+              <span className={cn("pr-1", BATTLE_RED_TEXT)}>{accent}</span>
+            </>
+          );
+        })()}
       </Title>
 
       {slide.subtitle && <p className="relative text-white/80 text-xs sm:text-sm max-w-xs sm:max-w-md mb-4 line-clamp-2">{slide.subtitle}</p>}
@@ -75,7 +83,7 @@ export function HeroSlide({ slide, className, priority }: { slide: HeroSlideCont
           {showPrimary && (
             <SlideLink
               href={primaryHref!}
-              className="inline-flex items-center gap-1.5 rounded-xl gradient-cta px-5 h-11 text-sm font-bold text-white shadow-[0_8px_24px_-6px_rgba(249,115,22,0.5)]"
+              className={BATTLE_PRIMARY_CTA}
             >
               {slide.ctaLabel} <ArrowRight className="h-3.5 w-3.5" />
             </SlideLink>
@@ -83,7 +91,7 @@ export function HeroSlide({ slide, className, priority }: { slide: HeroSlideCont
           {showSecondary && (
             <SlideLink
               href={slide.secondaryCtaUrl!}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-black/25 border border-white/25 text-white px-4 h-11 text-sm font-semibold"
+              className={BATTLE_GHOST_CTA}
             >
               {slide.secondaryCtaLabel}
             </SlideLink>
