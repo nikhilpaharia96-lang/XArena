@@ -21,8 +21,12 @@ const chip = (on: boolean) =>
     on ? "bg-violet/15 text-cobalt border-violet/50" : "bg-surface text-white/70 border-white/10"
   );
 
-export function ProviderGamesSection() {
-  const [category, setCategory] = useState<string | undefined>();
+export function ProviderGamesSection({ category: forced, onCategoryChange }: { category?: string; onCategoryChange?: (c?: string) => void } = {}) {
+  const [ownCategory, setOwnCategory] = useState<string | undefined>();
+  // Controlled by the lobby's category tiles when given, otherwise self-managed.
+  const controlled = onCategoryChange !== undefined;
+  const category = controlled ? forced : ownCategory;
+  const setCategory = (c?: string) => (controlled ? onCategoryChange(c) : setOwnCategory(c));
   const [provider, setProvider] = useState<string | undefined>();
   const [text, setText] = useState("");
   const [search, setSearch] = useState("");
@@ -46,11 +50,11 @@ export function ProviderGamesSection() {
   const pickCategory = (c?: string) => { setCategory(c); setProvider(undefined); };
 
   return (
-    <section>
+    <section id="all-games" className="scroll-mt-16">
       <div className="flex items-end justify-between gap-3 mb-3">
         <div>
           <h2 className="text-xl font-black text-white flex items-center gap-2">
-            <Dices className="h-5 w-5 text-violet" /> Casino Games
+            <Dices className="h-5 w-5 text-violet" /> All Games
           </h2>
           <p className="text-xs text-white/60 mt-0.5">Slots, live casino and more from our partners</p>
         </div>

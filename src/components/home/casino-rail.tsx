@@ -2,23 +2,17 @@
 
 import Link from "next/link";
 import { Dices } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { api } from "@/lib/api-client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SectionHeader } from "./section-header";
-import { GameCard, useGameLauncher } from "@/components/games/provider-launcher";
+import { PortraitCard, useGameLauncher } from "@/components/games/provider-launcher";
 import { COVERS, ORDER } from "@/components/originals/originals-entry";
 import { useOriginals } from "@/hooks/use-originals";
-import type { ProviderGamesResponse } from "@/hooks/use-provider-games";
+import { useFeaturedGames } from "@/hooks/use-provider-games";
 
 /** Home teaser for the casino: a swipeable row of Originals + partner games, with "View All" to the full lobby. */
 export function CasinoRail() {
   const { data: originals } = useOriginals();
-  const { data, isLoading } = useQuery<ProviderGamesResponse>({
-    queryKey: ["provider-games", "home"],
-    queryFn: () => api.get("/api/provider-games?limit=12"),
-    staleTime: 5 * 60_000,
-  });
+  const { data, isLoading } = useFeaturedGames();
   const { launching, play, overlay } = useGameLauncher();
 
   const enabled = new Set(originals?.games.map((g) => g.gameKey) ?? []);
@@ -47,10 +41,10 @@ export function CasinoRail() {
             </Link>
           );
         })}
-        {isLoading && Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="shrink-0 w-40 h-48 rounded-2xl" />)}
+        {isLoading && Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="shrink-0 w-40 aspect-[3/4] rounded-2xl" />)}
         {games.map((g) => (
           <div key={g.id} className="snap-start shrink-0 w-40">
-            <GameCard g={g} launching={launching === g.id} disabled={launching !== null} onPlay={() => play(g)} />
+            <PortraitCard g={g} launching={launching === g.id} disabled={launching !== null} onPlay={() => play(g)} />
           </div>
         ))}
       </div>

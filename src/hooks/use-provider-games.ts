@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
 
 export interface ProviderGame {
@@ -55,4 +55,13 @@ export function useProviderGames(f: GameFilters) {
 /** Always a fresh request: the launch URL is single-use and must never be reused or cached. */
 export function launchProviderGame(id: string) {
   return api.post<LaunchResponse>(`/api/provider-games/${encodeURIComponent(id)}/launch`, {});
+}
+
+/** First few playable games (plus the category list) for the lobby/home rails. */
+export function useFeaturedGames(limit = 12) {
+  return useQuery<ProviderGamesResponse>({
+    queryKey: ["provider-games", "featured", limit],
+    queryFn: () => api.get(`/api/provider-games?limit=${limit}`),
+    staleTime: 5 * 60_000,
+  });
 }

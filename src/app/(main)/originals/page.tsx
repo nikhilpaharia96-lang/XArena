@@ -1,9 +1,9 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Clapperboard, Dices, Gem, Gift, ShieldCheck, Sparkles, Trophy, type LucideIcon } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { formatPaiseExact } from "@/lib/format";
@@ -20,7 +20,9 @@ import { GemsGame } from "@/components/originals/table/gems-game";
 import { AviatorGame } from "@/components/originals/table/aviator-game";
 import { CrashGame } from "@/components/originals/crash-game";
 import { COVERS, ORDER, OriginalsEntry } from "@/components/originals/originals-entry";
-import { ProviderGamesSection } from "@/components/games/provider-games-section";
+import { ProviderGamesSection, categoryLabel } from "@/components/games/provider-games-section";
+import { PortraitCard, useGameLauncher } from "@/components/games/provider-launcher";
+import { useFeaturedGames } from "@/hooks/use-provider-games";
 import { FairnessPanel } from "@/components/originals/fairness-panel";
 import { HistoryList } from "@/components/originals/history-list";
 
@@ -33,12 +35,38 @@ const DEMOS = [
   { href: "/demo/fortune-gems", title: "Fortune Gems", sub: "3x3 gem slot", tone: "from-fuchsia-800 to-indigo-900" },
 ];
 
+const CAT_ICONS: Record<string, LucideIcon> = { slots: Gem, live_casino: Clapperboard, other: Sparkles };
+
+/** Small square tile used in the category row. */
+const tileCls = "force-dark shrink-0 w-[88px] h-[96px] rounded-2xl border border-white/10 bg-surface flex flex-col items-center justify-center gap-2 text-[11px] font-extrabold tracking-wide text-white uppercase active:scale-95 transition-transform";
+
+function jump(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function Rail({ id, title, sub, children }: { id?: string; title: string; sub?: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-16">
+      <div className="mb-3 flex items-end justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-black text-white">{title}</h2>
+          {sub && <p className="text-xs text-white/60 mt-0.5">{sub}</p>}
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+}
+
 function OriginalsContent() {
   const { data, isLoading } = useOriginals();
   const { data: wallet } = useWallet();
   const router = useRouter();
   const searchParams = useSearchParams();
   const fromUrl = searchParams.get("game");
+  const [cat, setCat] = useState<string | undefined>();
+  const featured = useFeaturedGames();
+  const launcher = useGameLauncher();
 
   if (isLoading) return <Skeleton className="h-72 rounded-2xl" />;
   const games = data?.games ?? [];
@@ -54,24 +82,63 @@ function OriginalsContent() {
   // No game picked: the casino lobby.
   if (!current) {
     return (
-      <div className="max-w-5xl mx-auto space-y-6">
+      <div className="max-w-5xl mx-auto space-y-7">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-black text-white">Casino</h1>
-            <p className="text-sm text-white/60">Instant, provably fair games</p>
+            <p className="text-sm text-white/60">Originals, slots &amp; live casino</p>
           </div>
           {BalanceChip}
         </div>
+
+        {/* Two big entry tiles */}
+        <div className="grid grid-cols-2 gap-3">
+          <button type="button" onClick={() => jump(games.length > 0 ? "originals" : "all-games")} className="force-dark relative h-32 sm:h-40 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#312E81] via-[#6D28D9] to-[#A855F7] p-4 text-left active:scale-[0.98] transition-transform">
+            <span className="text-lg font-black tracking-wide text-white">CASINO</span>
+            <p className="text-[11px] text-white/75 mt-0.5">Play now</p>
+            <Dices className="absolute -right-3 -bottom-3 h-24 w-24 text-white/25 -rotate-12" />
+          </button>
+          <Link href="/tournaments" className="force-dark relative h-32 sm:h-40 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#7C2D12] via-[#EA580C] to-[#F59E0B] p-4 active:scale-[0.98] transition-transform">
+            <span className="text-lg font-black tracking-wide text-white">ESPORTS</span>
+            <p className="text-[11px] text-white/80 mt-0.5">Tournaments</p>
+            <Trophy className="absolute -right-3 -bottom-3 h-24 w-24 text-white/25 rotate-12" />
+          </Link>
+        </div>
+
+        {/* Category tiles */}
+        <div className="-mx-4 px-4 flex gap-2.5 overflow-x-auto no-scrollbar">
+          {games.length > 0 && <button type="button" onClick={() => jump("originals")} className={tileCls}><ShieldCheck className="h-6 w-6 text-signal" />Originals</button>}
+          {(featured.data?.categories ?? []).map((c) => {
+            const Icon = CAT_ICONS[c] ?? Dices;
+            return (
+              <button key={c} type="button" onClick={() => { setCat(c); jump("all-games"); }} className={tileCls}>
+                <Icon className="h-6 w-6 text-gold" />{categoryLabel(c)}
+              </button>
+            );
+          })}
+          <button type="button" onClick={() => jump("demos")} className={tileCls}><Gift className="h-6 w-6 text-cobalt" />Free demos</button>
+        </div>
+
         {games.length > 0 && (
-          <section>
-            <h2 className="text-lg font-black text-white mb-0.5">XArena Originals</h2>
-            <p className="text-xs text-white/60 mb-3 flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-signal" /> Provably fair · played from your wallet</p>
-            <OriginalsEntry bare />
-          </section>
+          <Rail id="originals" title="XArena Originals" sub="Provably fair · played from your wallet">
+            <OriginalsEntry bare rail />
+          </Rail>
         )}
-        <section>
-          <h2 className="text-lg font-black text-white mb-0.5">Free demos</h2>
-          <p className="text-xs text-white/60 mb-3">Virtual points — no real money.</p>
+
+        {(featured.data?.games.length ?? 0) > 0 && (
+          <Rail title="Featured Games" sub="From our partners">
+            <div className="-mx-4 px-4 flex gap-3 overflow-x-auto no-scrollbar snap-x scroll-px-4 pb-1">
+              {featured.data!.games.map((g) => (
+                <div key={g.id} className="snap-start shrink-0 w-40 sm:w-44">
+                  <PortraitCard g={g} launching={launcher.launching === g.id} disabled={launcher.launching !== null} onPlay={() => launcher.play(g)} />
+                </div>
+              ))}
+            </div>
+          </Rail>
+        )}
+        {launcher.overlay}
+
+        <Rail id="demos" title="Free demos" sub="Virtual points — no real money.">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
             {DEMOS.map((d) => (
               <Link key={d.href} href={d.href} className={`force-dark rounded-2xl border border-white/10 bg-gradient-to-br ${d.tone} p-3.5 min-h-[84px] active:scale-[0.98] transition-transform`}>
@@ -81,8 +148,9 @@ function OriginalsContent() {
               </Link>
             ))}
           </div>
-        </section>
-        <ProviderGamesSection />
+        </Rail>
+
+        <ProviderGamesSection category={cat} onCategoryChange={setCat} />
         <p className="text-[11px] text-white/50 text-center">Play responsibly. 18+ only.</p>
         <HistoryList />
       </div>

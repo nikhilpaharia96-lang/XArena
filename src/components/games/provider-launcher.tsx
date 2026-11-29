@@ -123,3 +123,33 @@ export function GameCard({ g, launching, disabled, onPlay }: { g: ProviderGame; 
   );
 }
 
+
+/** Tall poster card for horizontal rails: artwork fills the card, title and provider sit on a scrim. */
+export function PortraitCard({ g, launching, disabled, onPlay }: { g: ProviderGame; launching: boolean; disabled: boolean; onPlay: () => void }) {
+  const [broken, setBroken] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={onPlay}
+      disabled={disabled}
+      aria-label={`Play ${g.title}`}
+      className="force-dark group relative block w-full aspect-[3/4] rounded-2xl overflow-hidden border border-white/10 bg-surface-2 text-left active:scale-[0.98] transition-transform disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet/60"
+    >
+      {g.imageUrl && !broken ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={g.imageUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]" />
+      ) : (
+        <div className="absolute inset-0 gradient-brand" />
+      )}
+      <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
+      <span className="absolute left-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur">{categoryLabel(g.category)}</span>
+      {launching && (
+        <span className="absolute inset-0 flex items-center justify-center bg-black/40"><Loader2 className="h-7 w-7 animate-spin text-white" /></span>
+      )}
+      <div className="absolute inset-x-0 bottom-0 p-3">
+        <p className="text-[15px] font-black text-white leading-tight line-clamp-2" title={g.title}>{g.title}</p>
+        <p className="mt-0.5 text-[11px] font-semibold text-white/70 truncate">{g.provider}</p>
+      </div>
+    </button>
+  );
+}

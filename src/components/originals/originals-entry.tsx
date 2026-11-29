@@ -31,7 +31,7 @@ export const COVERS: Record<GameKey, Cover> = {
 };
 
 /** Shown on the Games page only while at least one Original is switched on. */
-export function OriginalsEntry({ bare = false }: { bare?: boolean }) {
+export function OriginalsEntry({ bare = false, rail = false }: { bare?: boolean; rail?: boolean }) {
   const { data } = useOriginals();
   if (!data || data.games.length === 0) return null;
 
@@ -50,7 +50,7 @@ export function OriginalsEntry({ bare = false }: { bare?: boolean }) {
         </>
       )}
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+      <div className={rail ? "-mx-4 px-4 flex gap-3 overflow-x-auto no-scrollbar snap-x scroll-px-4 pb-1" : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"}>
         {keys.map((k) => {
           const c = COVERS[k];
           const Icon = c.icon;
@@ -59,7 +59,7 @@ export function OriginalsEntry({ bare = false }: { bare?: boolean }) {
               key={k}
               href={`/originals?game=${k}`}
               aria-label={`Play ${c.title}`}
-              className="force-dark group relative block aspect-[3/4] rounded-2xl overflow-hidden border border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet/60 active:scale-[0.98] transition-transform"
+              className={`force-dark group relative block aspect-[3/4] rounded-2xl overflow-hidden border border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet/60 active:scale-[0.98] transition-transform ${rail ? "snap-start shrink-0 w-40 sm:w-44" : ""}`}
             >
               {c.art ? (
                 <Image
