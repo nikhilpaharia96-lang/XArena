@@ -13,6 +13,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { cn } from "@/lib/cn";
 import { useOriginals } from "@/hooks/use-originals";
 import { useProviderGames } from "@/hooks/use-provider-games";
+import { GamesBanner } from "@/components/games/games-banner";
 import { OriginalsEntry } from "@/components/originals/originals-entry";
 import { ProviderGamesSection, categoryLabel } from "@/components/games/provider-games-section";
 
@@ -252,6 +253,8 @@ function GamesLobby() {
   return (
     <div>
       <h1 className="text-xl font-black text-white mb-3">Games</h1>
+
+      <GamesBanner />
 
       <div role="tablist" aria-label="Game types" className="flex gap-2.5 overflow-x-auto no-scrollbar snap-x -mx-4 px-4 scroll-px-4 pb-1 mb-5 sm:mx-0 sm:px-0">
         {tiles.map((t) => {
