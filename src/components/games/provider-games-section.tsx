@@ -28,7 +28,10 @@ interface Embedded {
 }
 
 export function ProviderGamesSection() {
-  const [category, setCategory] = useState<string | undefined>();
+  // Deep link from the home lobby: /games?cat=slots#casino
+  const [category, setCategory] = useState<string | undefined>(() =>
+    typeof window === "undefined" ? undefined : (new URLSearchParams(window.location.search).get("cat") ?? undefined)
+  );
   const { data, isLoading } = useProviderGames(category);
   const [launching, setLaunching] = useState<string | null>(null);
   const [embedded, setEmbedded] = useState<Embedded | null>(null);

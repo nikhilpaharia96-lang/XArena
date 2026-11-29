@@ -2,11 +2,15 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Dices, Spade } from "lucide-react";
+import { Dices, Radio, Sparkles, Spade, Trophy } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useOriginals } from "@/hooks/use-originals";
 import { useProviderGames } from "@/hooks/use-provider-games";
 import { COVERS, ORDER } from "@/components/originals/originals-entry";
+import { categoryLabel } from "@/components/games/provider-games-section";
 import { SectionHeader } from "./section-header";
+
+const CATEGORY_ICONS: Record<string, LucideIcon> = { slots: Sparkles, live_casino: Radio, sportsbook: Trophy };
 
 /**
  * Casino lobby between Popular Games and Featured Tournament: two big entry cards
@@ -24,6 +28,11 @@ export function CasinoLobby() {
   const hasOriginals = keys.length > 0;
 
   if (!hasCasino && !hasOriginals) return null;
+
+  const games = provider?.games ?? [];
+  const categories = provider?.categories ?? [];
+  const countOf = (c: string) => games.filter((g) => g.category === c).length;
+  const featured = games.filter((g) => g.imageUrl).slice(0, 12);
 
   return (
     <section aria-label="Casino and Originals" className="force-dark rounded-3xl bg-[#0B1224] border border-[#1B2440] p-3 sm:p-5 space-y-4">
@@ -55,6 +64,50 @@ export function CasinoLobby() {
           </Link>
         )}
       </div>
+
+      {hasCasino && categories.length > 0 && (
+        <div className="flex gap-2.5 overflow-x-auto no-scrollbar snap-x -mx-3 px-3 scroll-px-3 sm:mx-0 sm:px-0">
+          {categories.map((c) => {
+            const Icon = CATEGORY_ICONS[c] ?? Dices;
+            return (
+              <Link
+                key={c}
+                href={`/games?cat=${encodeURIComponent(c)}#casino`}
+                className="shrink-0 snap-start w-[116px] rounded-2xl border border-[#26314F] bg-[#111A33] px-2 py-3 text-center active:scale-[0.97] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
+              >
+                <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-b from-[#FBBF24]/25 to-[#B45309]/20 ring-1 ring-gold/30">
+                  <Icon className="h-5 w-5 text-gold" />
+                </span>
+                <span className="mt-2 block truncate text-[11px] font-extrabold text-white uppercase">{categoryLabel(c)}</span>
+                <span className="block text-[10px] text-white/45">{countOf(c)} {countOf(c) === 1 ? "game" : "games"}</span>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+
+      {featured.length > 0 && (
+        <div>
+          <SectionHeader title="Casino Games" subtitle="Slots, live tables and more" href="/games#casino" />
+          <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x -mx-3 px-3 scroll-px-3 sm:mx-0 sm:px-0">
+            {featured.map((g) => (
+              <Link
+                key={g.id}
+                href={`/games?cat=${encodeURIComponent(g.category)}#casino`}
+                aria-label={`Open ${g.title}`}
+                className="group relative block w-[132px] sm:w-[160px] shrink-0 snap-start aspect-[3/4] overflow-hidden rounded-2xl border border-white/10 bg-[#111A33] active:scale-[0.97] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={g.imageUrl as string} alt={g.title} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]" />
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-2 pb-2 pt-6">
+                  <span className="block truncate text-xs font-bold text-white">{g.title}</span>
+                  <span className="block truncate text-[10px] text-white/55">{g.provider}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       {hasOriginals && (
         <div>
