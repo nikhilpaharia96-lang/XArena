@@ -38,6 +38,7 @@ function EntryCard({
   surface,
   iconTone,
   ring,
+  thumbs = [],
 }: {
   href: string;
   title: string;
@@ -47,6 +48,7 @@ function EntryCard({
   surface: string;
   iconTone: string;
   ring: string;
+  thumbs?: string[];
 }) {
   return (
     <Link
@@ -58,9 +60,17 @@ function EntryCard({
       <Icon aria-hidden className={`absolute -right-5 -bottom-6 h-36 w-36 sm:h-44 sm:w-44 ${iconTone}`} strokeWidth={1.1} />
 
       <div className="relative flex items-start justify-between gap-2">
-        <span className="tag-slant inline-flex items-center gap-1.5 bg-gold py-1 pl-2.5 pr-4 text-[10px] font-black uppercase tracking-widest text-[#020617]">
+        <span className="tag-slant inline-flex items-center gap-1.5 whitespace-nowrap bg-gold py-1 pl-2.5 pr-4 text-[10px] font-black uppercase tracking-widest text-[#020617]">
           <Icon className="h-3 w-3" /> {count} {count === 1 ? "game" : "games"}
         </span>
+        {thumbs.length > 0 && (
+          <span aria-hidden className="hidden sm:flex -space-x-2.5">
+            {thumbs.slice(0, 3).map((src, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={i} src={src} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-9 w-9 sm:h-11 sm:w-11 rounded-full border-2 border-[#0B1224] object-cover" />
+            ))}
+          </span>
+        )}
       </div>
 
       <div className="relative">
@@ -77,14 +87,31 @@ function EntryCard({
   );
 }
 
+function LobbySkeleton() {
+  return (
+    <section aria-label="Casino and Originals" aria-busy className="force-dark rounded-3xl bg-[#0B1224] border border-[#1B2440] p-3 sm:p-5 space-y-5">
+      <div className="h-6 w-48 rounded bg-white/10 animate-pulse" />
+      <div className="grid grid-cols-2 gap-3">
+        <div className="h-40 sm:h-48 rounded-2xl bg-white/5 animate-pulse" />
+        <div className="h-40 sm:h-48 rounded-2xl bg-white/5 animate-pulse" />
+      </div>
+      <div className="flex gap-3 overflow-hidden">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="aspect-[3/4] w-[132px] sm:w-[160px] shrink-0 rounded-2xl bg-white/5 animate-pulse" />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /**
  * Casino lobby between Popular Games and Featured Tournament: two big entry cards
  * (Casino / Originals) and a swipeable row of XArena Originals. Every tile links to
  * something that exists today, and each part hides itself if its games are switched off.
  */
 export function CasinoLobby() {
-  const { data: originals } = useOriginals();
-  const { data: provider } = useProviderGames();
+  const { data: originals, isLoading: loadingO } = useOriginals();
+  const { data: provider, isLoading: loadingP } = useProviderGames();
 
   const enabled = new Set((originals?.games ?? []).map((g) => g.gameKey));
   const demoOnly = new Set((originals?.games ?? []).filter((g) => g.playMode === "DEMO").map((g) => g.gameKey));
@@ -92,6 +119,7 @@ export function CasinoLobby() {
   const hasCasino = (provider?.games.length ?? 0) > 0;
   const hasOriginals = keys.length > 0;
 
+  if (loadingO || loadingP) return <LobbySkeleton />;
   if (!hasCasino && !hasOriginals) return null;
 
   const games = provider?.games ?? [];
@@ -114,6 +142,7 @@ export function CasinoLobby() {
             icon={Spade}
             surface="bg-gradient-to-br from-[#12351F] via-[#0E2A1A] to-[#07140D]"
             iconTone="text-signal/25"
+            thumbs={featured.map((g) => g.imageUrl as string)}
             ring="focus-visible:ring-signal/60"
           />
         )}
@@ -169,6 +198,9 @@ export function CasinoLobby() {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={g.imageUrl as string} alt={g.title} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.05]" />
+                <span aria-hidden className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gold text-[#020617]"><ArrowRight className="h-5 w-5" /></span>
+                </span>
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/75 to-transparent px-2.5 pb-3 pt-10">
                   <span className="block truncate text-xs font-black uppercase italic text-white">{g.title}</span>
                   <span className="block truncate text-[10px] font-semibold text-gold">{g.provider}</span>
@@ -199,6 +231,12 @@ export function CasinoLobby() {
                       <p className="mt-auto mb-[24%] px-2 text-center text-[17px] leading-[1.05] font-black italic uppercase text-white">{c.title}</p>
                       <p className="absolute bottom-[8%] text-[9px] font-bold tracking-wide text-white/70">ORIGINAL GAME</p>
                     </div>
+                  )}
+                  {c.art && (
+                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/75 to-transparent px-2.5 pb-3 pt-10">
+                      <span className="block truncate text-xs font-black uppercase italic text-white">{c.title}</span>
+                      <span className="block text-[10px] font-semibold text-violet">Original</span>
+                    </span>
                   )}
                   {demoOnly.has(k) && (
                     <span className="tag-slant absolute top-2 left-0 bg-gold py-0.5 pl-2 pr-3.5 text-[10px] font-black tracking-wide text-[#020617]">DEMO</span>
