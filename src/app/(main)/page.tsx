@@ -1,7 +1,6 @@
 "use client";
 
 import { HeroCarousel } from "@/components/home/hero-carousel";
-import { StatsStrip } from "@/components/home/stats-strip";
 import { PopularGames } from "@/components/home/popular-games";
 import { CasinoLobby } from "@/components/home/casino-lobby";
 import { FeaturedTournament } from "@/components/home/featured-tournament";
@@ -23,11 +22,7 @@ export default function HomePage() {
   const member = !!me;
   return (
     <div className="space-y-10 sm:space-y-14">
-      <div className="space-y-3 sm:space-y-4">
-        <HeroCarousel />
-        {/* Platform pulse for visitors; hides itself when there are no tournaments. */}
-        {!member && <StatsStrip />}
-      </div>
+      <HeroCarousel />
 
       <PopularGames />
       <CasinoLobby />

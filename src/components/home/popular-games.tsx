@@ -10,7 +10,7 @@ import { SectionHeader } from "./section-header";
 
 export function PopularGames() {
   const { data: games, isLoading } = useGames();
-  // Same unfiltered query StatsStrip already fetches, so this is a free
+  // Same unfiltered query the tournaments page uses, so this is a free
   // cache hit (react-query dedupes by key) rather than an extra request.
   const { data: tournaments } = useTournaments();
 
